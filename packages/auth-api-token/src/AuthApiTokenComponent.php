@@ -59,6 +59,11 @@ final class AuthApiTokenComponent implements ComponentInterface
         ];
     }
 
+    public function configPaths(): array
+    {
+        return [];
+    }
+
     public function commands(): array
     {
         return self::COMMANDS;

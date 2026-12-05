@@ -3,25 +3,26 @@
 namespace Concept\Components\AuthApiToken\Commands;
 
 use Concept\Components\AuthApiToken\Models\User;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+#[AsCommand(
+    name: 'auth:user',
+    description: 'Create an API user (email + password)',
+)]
 final class CreateUserCommand extends Command
 {
-    private const string COMMAND_NAME = 'auth:user';
-    private const string COMMAND_DESCRIPTION = 'Create an API user (email + password)';
     private const string ARG_EMAIL = 'email';
     private const string ARG_PASSWORD = 'password';
     private const string ARG_NAME = 'name';
 
     protected function configure(): void
     {
-        $this->setName(self::COMMAND_NAME)
-            ->setDescription(self::COMMAND_DESCRIPTION)
-            ->addArgument(self::ARG_EMAIL, InputArgument::REQUIRED, 'User email')
+        $this->addArgument(self::ARG_EMAIL, InputArgument::REQUIRED, 'User email')
             ->addArgument(self::ARG_PASSWORD, InputArgument::REQUIRED, 'Plain password')
             ->addArgument(self::ARG_NAME, InputArgument::OPTIONAL, 'Display name', 'API User');
     }
