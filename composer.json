@@ -5,7 +5,8 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "php-concept/component-auth-api-token": "^1.0"
+        "php-concept/component-auth-api-token": "^1.0",
+        "php-concept/component-health": "^1.0"
     },
     "require-dev": {
         "phpstan/phpstan": "^2.1"
@@ -17,7 +18,8 @@
             "options": {
                 "symlink": true,
                 "versions": {
-                    "php-concept/component-auth-api-token": "1.0.0"
+                    "php-concept/component-auth-api-token": "1.0.0",
+                    "php-concept/component-health": "1.0.0"
                 }
             }
         },

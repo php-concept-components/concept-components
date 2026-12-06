@@ -2,6 +2,7 @@
     "org": "php-concept-components",
     "monorepo": "concept-components",
     "packages": {
-        "packages/auth-api-token": "component-auth-api-token"
+        "packages/auth-api-token": "component-auth-api-token",
+        "packages/health": "component-health"
     }
 }
