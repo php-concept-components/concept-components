@@ -11,7 +11,7 @@ final class HealthComponent implements ComponentInterface
 {
     private const string NAME = 'Health';
     private const string VERSION = '1.0.0';
-    private const string DESCRIPTION = 'app:health smoke checks + /health JSON endpoints; app assembles HealthRunner checks.';
+    private const string DESCRIPTION = 'Health checks (app:health CLI + /health JSON); app registers checks.';
 
     /** @var list<class-string<Command>> */
     private const array COMMANDS = [
