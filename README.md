@@ -21,6 +21,7 @@ Components are **editable scaffolds** (app product code), not sealed plugins —
 concept-components/
 ├── packages/
 │   ├── auth-api-token/       → php-concept/component-auth-api-token
+│   ├── debug-bar/            → php-concept/component-debug-bar
 │   ├── health/               → php-concept/component-health
 │   └── …
 ├── packages.json             # monorepo path → split repo name
@@ -93,6 +94,7 @@ docker compose exec api composer console …   # if the assembly has console
 | Path | Composer |
 |------|----------|
 | `packages/auth-api-token` | `php-concept/component-auth-api-token` |
+| `packages/debug-bar` | `php-concept/component-debug-bar` |
 | `packages/health` | `php-concept/component-health` |
 
 ---
