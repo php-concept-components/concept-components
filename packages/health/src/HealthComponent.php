@@ -11,12 +11,14 @@ final class HealthComponent implements ComponentInterface
 {
     private const string NAME = 'Health';
     private const string VERSION = '1.0.0';
-    private const string DESCRIPTION = 'app:health smoke checks; app assembles HealthRunner checks.';
+    private const string DESCRIPTION = 'app:health smoke checks + /health JSON endpoints; app assembles HealthRunner checks.';
 
     /** @var list<class-string<Command>> */
     private const array COMMANDS = [
         AppHealthCommand::class,
     ];
+
+    private string $packageDir = __DIR__ . '/..';
 
     public function name(): string
     {
@@ -33,9 +35,9 @@ final class HealthComponent implements ComponentInterface
         return self::DESCRIPTION;
     }
 
-    public function routes(): ?string
+    public function routes(): string
     {
-        return null;
+        return $this->packageDir . '/routes/health.php';
     }
 
     public function providers(): array
@@ -57,7 +59,9 @@ final class HealthComponent implements ComponentInterface
 
     public function configPaths(): array
     {
-        return [];
+        return [
+            $this->packageDir . '/config/health.php',
+        ];
     }
 
     public function commands(): array
