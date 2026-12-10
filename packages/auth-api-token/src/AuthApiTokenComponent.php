@@ -13,7 +13,7 @@ final class AuthApiTokenComponent implements ComponentInterface
 {
     private const string NAME = 'AuthApiToken';
     private const string VERSION = '1.0.0';
-    private const string DESCRIPTION = 'Bearer API token auth (login/me/logout, hashed api_tokens).';
+    private const string DESCRIPTION = 'Bearer API token auth (login/me/logout; hashed api_tokens).';
 
     /** @var list<class-string<Command>> */
     private const array COMMANDS = [
