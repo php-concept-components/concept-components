@@ -39,8 +39,14 @@ Each package:
 ```text
 composer.json
 src/                          # PSR-4 Concept\Components\{Name}\
+├── {Name}Component.php       # $componentDir = __DIR__
+├── routes.php                # optional
+├── {name}.php                # optional default config (e.g. health.php)
+├── Database/                 # migrations, seeders — if any
+└── …
 ```
 
+All component paths go through `$componentDir = __DIR__` (PSR-4 root = feature root).  
 Namespace stays `Concept\Components\…`.
 
 Root `composer.json` name `php-concept/components` is **dev-only** (path-requires all packages + sibling extensions/core). It is not a Packagist product.

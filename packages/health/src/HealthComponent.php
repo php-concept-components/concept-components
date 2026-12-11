@@ -18,7 +18,7 @@ final class HealthComponent implements ComponentInterface
         AppHealthCommand::class,
     ];
 
-    private string $packageDir = __DIR__ . '/..';
+    private string $componentDir = __DIR__;
 
     public function name(): string
     {
@@ -37,7 +37,7 @@ final class HealthComponent implements ComponentInterface
 
     public function routes(): string
     {
-        return $this->packageDir . '/routes/health.php';
+        return $this->componentDir . '/routes.php';
     }
 
     public function providers(): array
@@ -60,7 +60,7 @@ final class HealthComponent implements ComponentInterface
     public function configPaths(): array
     {
         return [
-            $this->packageDir . '/config/health.php',
+            $this->componentDir . '/health.php',
         ];
     }
 

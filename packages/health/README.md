@@ -43,7 +43,7 @@ Bind `HealthRunner` in an app service provider (required for CLI / `/health`).
 
 ## Configuration
 
-Defaults come from the component (`config/health.php`) via `configPaths()` / `mergeDefaults`.
+Defaults come from the component (`health.php` next to `HealthComponent`) via `configPaths()` / `mergeDefaults`.
 
 **Priority (weak → strong):** component defaults → app config → `.env`
 
@@ -105,7 +105,7 @@ Use `--` only when the command has flags (`-v`, `--strict`, …); otherwise Comp
 
 ## HTTP
 
-Registered by the component (`routes/health.php`) when components HTTP is enabled:
+Registered by the component (`routes.php`) when components HTTP is enabled:
 
 | Endpoint | Auth | Response |
 |----------|------|----------|
