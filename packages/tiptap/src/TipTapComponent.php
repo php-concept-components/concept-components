@@ -11,7 +11,7 @@ final class TipTapComponent implements ComponentInterface
 {
     private const string NAME = 'TipTap';
     private const string VERSION = '1.0.0';
-    private const string DESCRIPTION = 'TipTap rich text editor field (Twig + CDN ESM assets + PHP HTML/JSON helpers).';
+    private const string DESCRIPTION = 'TipTap rich text editor field (Twig + bundled assets + PHP HTML/JSON helpers).';
     private const string VIEW_NAMESPACE = 'tiptap';
     private const string PUBLIC_PATH_KEY = 'public';
     private const string ASSETS_TARGET = 'components/tiptap';

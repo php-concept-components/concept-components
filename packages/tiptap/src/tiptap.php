@@ -6,10 +6,8 @@
  */
 return [
     'tiptap' => [
-        // Pinned jsDelivr ESM version for @tiptap/core + @tiptap/starter-kit
-        'cdn_version' => '3.35.2',
         'placeholder' => 'Start writing…',
-        // Public URL path after `components:publish-assets` (leading slash)
+        // Public URL path after `component:publish-assets` (leading slash)
         'asset_base' => '/components/tiptap',
     ],
 ];

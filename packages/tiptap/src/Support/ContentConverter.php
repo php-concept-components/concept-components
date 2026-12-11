@@ -3,18 +3,34 @@
 namespace Concept\Components\TipTap\Support;
 
 use Tiptap\Editor;
+use Tiptap\Extensions\StarterKit;
+use Tiptap\Extensions\TextAlign;
+use Tiptap\Nodes\Image;
 
 /**
  * Thin wrapper around ueberdosis/tiptap-php for app/controllers/Twig.
  */
 final class ContentConverter
 {
+    private function editor(): Editor
+    {
+        return new Editor([
+            'extensions' => [
+                new StarterKit(),
+                new Image(),
+                new TextAlign([
+                    'types' => ['heading', 'paragraph'],
+                ]),
+            ],
+        ]);
+    }
+
     /**
      * @param array<string, mixed>|string $document TipTap JSON (array or JSON string) or HTML
      */
     public function toHtml(array|string $document): string
     {
-        return (new Editor())->setContent($document)->getHTML();
+        return $this->editor()->setContent($document)->getHTML();
     }
 
     /**
@@ -22,7 +38,7 @@ final class ContentConverter
      */
     public function toJson(array|string $document): string
     {
-        return (new Editor())->setContent($document)->getJSON();
+        return $this->editor()->setContent($document)->getJSON();
     }
 
     /**
@@ -32,7 +48,7 @@ final class ContentConverter
     public function toDocument(array|string $document): array
     {
         /** @var array<string, mixed> $doc */
-        $doc = (new Editor())->setContent($document)->getDocument();
+        $doc = $this->editor()->setContent($document)->getDocument();
 
         return $doc;
     }
@@ -46,7 +62,7 @@ final class ContentConverter
     public function sanitize(array|string $document): array|string
     {
         /** @var array<string, mixed>|string $clean */
-        $clean = (new Editor())->sanitize($document);
+        $clean = $this->editor()->sanitize($document);
 
         return $clean;
     }

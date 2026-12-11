@@ -1,6 +1,6 @@
 # Edit rich text with TipTap
 
-MIT TipTap field for Concept admin forms: Twig partial, published CSS/JS (CDN ESM), and PHP helpers via `ueberdosis/tiptap-php`.
+MIT TipTap field for Concept admin forms: Twig partial, published CSS/JS (**self-contained esbuild bundle**, no CDN), and PHP helpers via `ueberdosis/tiptap-php`.
 
 No TipTap Cloud / Pro — core editor only.
 
@@ -45,11 +45,16 @@ Defaults live next to the component class (`tiptap.php`) via `configPaths()`.
 
 | Key | Default | Meaning |
 |-----|---------|---------|
-| `tiptap.cdn_version` | `3.35.2` | jsDelivr `@tiptap/core` + `starter-kit` |
 | `tiptap.placeholder` | `Start writing…` | Empty-state hint |
 | `tiptap.asset_base` | `/components/tiptap` | Public URL after publish |
 
 Override in app `config/tiptap.php` or pass Twig vars into the partial.
+
+Rebuild the browser bundle after TipTap upgrades:
+
+```bash
+cd packages/tiptap && npm install && npm run build
+```
 
 ## Form field
 
@@ -64,7 +69,7 @@ Override in app `config/tiptap.php` or pass Twig vars into the partial.
 
 The field syncs **HTML** into a hidden `<textarea name="…">` on each update (classic form POST).
 
-Optional Twig overrides: `cdn_version`, `asset_base`, `placeholder`, `id`.
+Optional Twig overrides: `asset_base`, `placeholder`, `id`.
 
 ## Render on the frontend
 
@@ -87,5 +92,6 @@ $clean = $converter->sanitize($html); // schema round-trip
 ## Notes
 
 - Editable product scaffold: fork into the app if you need a custom toolbar.
-- StarterKit only (bold/italic/lists/headings/code/blockquote). Extend JS when you need more.
+- Bundled extensions: StarterKit + **Image** (URL prompt) + **TextAlign** (L/C/R/J on paragraph/heading).
+- Extend further in `assets-src/entry.js`, then `npm run build`.
 - Prefer storing sanitized HTML (or JSON + HTML cache) — call `ContentConverter::sanitize()` before save if content is untrusted.

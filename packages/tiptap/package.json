@@ -1,0 +1,15 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "esbuild assets-src/entry.js --bundle --minify --format=esm --target=es2022 --outfile=src/Assets/tiptap-editor.js"
+  },
+  "devDependencies": {
+    "@tiptap/core": "3.35.2",
+    "@tiptap/extension-image": "3.35.2",
+    "@tiptap/extension-text-align": "3.35.2",
+    "@tiptap/pm": "3.35.2",
+    "@tiptap/starter-kit": "3.35.2",
+    "esbuild": "^0.25.0"
+  }
+}
+

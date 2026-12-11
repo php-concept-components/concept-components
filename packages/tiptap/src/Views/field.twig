@@ -2,7 +2,7 @@
   TipTap form field.
 
   Required: name
-  Optional: value (HTML string), id, label, placeholder, cdn_version, asset_base, error
+  Optional: value (HTML string), id, label, placeholder, asset_base, error
 
   Example:
     {% include '@tiptap/field.twig' with {
@@ -13,7 +13,6 @@
     } %}
 #}
 {% set field_id = id|default('tiptap_' ~ name|replace({'.': '_', '[': '_', ']': ''})) %}
-{% set cdn = cdn_version|default('3.35.2') %}
 {% set assets = asset_base|default('/components/tiptap') %}
 {% set ph = placeholder|default('Start writing…') %}
 
@@ -24,7 +23,6 @@
 <div
   class="tiptap-field{{ error ? ' is-invalid' : '' }}"
   data-tiptap
-  data-cdn-version="{{ cdn|e('html_attr') }}"
   data-placeholder="{{ ph|e('html_attr') }}"
 >
   <div class="tiptap-toolbar" role="toolbar" aria-label="Formatting">
@@ -38,15 +36,33 @@
     <button type="button" class="tiptap-btn" data-command="toggleBlockquote" title="Quote">“”</button>
     <button type="button" class="tiptap-btn" data-command="toggleCodeBlock" title="Code">{}</button>
     <span class="tiptap-sep" aria-hidden="true"></span>
+    <button type="button" class="tiptap-btn" data-command="setTextAlign" data-align="left" title="Align left" aria-label="Align left">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 3h12v1.5H2zm0 4h8v1.5H2zm0 4h12v1.5H2zm0 4h8v1.5H2z"/></svg>
+    </button>
+    <button type="button" class="tiptap-btn" data-command="setTextAlign" data-align="center" title="Align center" aria-label="Align center">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 3h12v1.5H2zm2 4h8v1.5H4zm-2 4h12v1.5H2zm2 4h8v1.5H4z"/></svg>
+    </button>
+    <button type="button" class="tiptap-btn" data-command="setTextAlign" data-align="right" title="Align right" aria-label="Align right">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 3h12v1.5H2zm4 4h8v1.5H6zm-4 4h12v1.5H2zm4 4h8v1.5H6z"/></svg>
+    </button>
+    <button type="button" class="tiptap-btn" data-command="setTextAlign" data-align="justify" title="Justify" aria-label="Justify">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 3h12v1.5H2zm0 4h12v1.5H2zm0 4h12v1.5H2zm0 4h12v1.5H2z"/></svg>
+    </button>
+    <span class="tiptap-sep" aria-hidden="true"></span>
+    <button type="button" class="tiptap-btn" data-command="insertImage" title="Insert image URL" aria-label="Insert image">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M14 2H2a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1M2 3h12v6.3l-2.2-2.2a.75.75 0 0 0-1.06 0L6.5 11.34 5.03 9.87a.75.75 0 0 0-1.06 0L2 11.84zm3.25 2.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5"/></svg>
+    </button>
+    <span class="tiptap-sep" aria-hidden="true"></span>
     <button type="button" class="tiptap-btn" data-command="undo" title="Undo">↶</button>
     <button type="button" class="tiptap-btn" data-command="redo" title="Redo">↷</button>
   </div>
 
+  {# Keep mount node empty — TipTap owns DOM; initial HTML lives only in the textarea. #}
   <div
     id="{{ field_id }}_surface"
     class="tiptap-surface"
     data-tiptap-surface
-  >{{ value|default('')|raw }}</div>
+  ></div>
 
   <textarea
     id="{{ field_id }}"
