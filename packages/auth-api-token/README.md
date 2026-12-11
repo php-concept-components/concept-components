@@ -78,6 +78,7 @@ $router->group('/api', function ($router): void {
 Controller sketch (app-owned):
 
 ```php
+use Concept\Components\AuthApiToken\Models\User;
 use Concept\Components\AuthApiToken\Requests\LoginRequest;
 use Concept\Components\AuthApiToken\Services\TokenAuthService;
 use Concept\Components\AuthApiToken\Support\AuthAttribute;
