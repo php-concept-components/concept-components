@@ -2,10 +2,21 @@
 
 namespace Concept\Components\TipTap\Support;
 
+use Concept\Components\TipTap\Support\Extensions\FontSize;
 use Tiptap\Editor;
+use Tiptap\Extensions\Color;
+use Tiptap\Extensions\FontFamily;
 use Tiptap\Extensions\StarterKit;
 use Tiptap\Extensions\TextAlign;
+use Tiptap\Marks\Highlight;
+use Tiptap\Marks\Link;
+use Tiptap\Marks\TextStyle;
+use Tiptap\Marks\Underline;
 use Tiptap\Nodes\Image;
+use Tiptap\Nodes\Table;
+use Tiptap\Nodes\TableCell;
+use Tiptap\Nodes\TableHeader;
+use Tiptap\Nodes\TableRow;
 
 /**
  * Thin wrapper around ueberdosis/tiptap-php for app/controllers/Twig.
@@ -17,7 +28,23 @@ final class ContentConverter
         return new Editor([
             'extensions' => [
                 new StarterKit(),
+                new Underline(),
+                new Link([
+                    'HTMLAttributes' => [
+                        'rel' => 'noopener noreferrer',
+                        'target' => '_blank',
+                    ],
+                ]),
+                new Highlight(),
+                new TextStyle(),
+                new Color(),
+                new FontFamily(),
+                new FontSize(),
                 new Image(),
+                new Table(),
+                new TableRow(),
+                new TableHeader(),
+                new TableCell(),
                 new TextAlign([
                     'types' => ['heading', 'paragraph'],
                 ]),

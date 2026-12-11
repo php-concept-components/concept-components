@@ -1,46 +1,38 @@
-/* TipTap field — follows AdminLTE / Bootstrap `data-bs-theme` on <html> */
+/* TipTap field — toolbar follows AdminLTE `data-bs-theme`; canvas stays frontend-styled. */
 
 :root,
 [data-bs-theme="light"] {
-  --tiptap-bg: #fff;
-  --tiptap-fg: #212529;
   --tiptap-border: #ced4da;
   --tiptap-toolbar-bg: #f8f9fa;
   --tiptap-toolbar-border: #e9ecef;
+  --tiptap-btn-fg: #212529;
   --tiptap-btn-hover: #e9ecef;
   --tiptap-btn-active-bg: #dee2e6;
   --tiptap-btn-active-border: #ced4da;
   --tiptap-sep: #ced4da;
-  --tiptap-muted: #6c757d;
-  --tiptap-placeholder: #adb5bd;
-  --tiptap-code-bg: #f1f3f5;
-  --tiptap-quote-border: #ced4da;
   --tiptap-invalid: #dc3545;
 }
 
 [data-bs-theme="dark"] {
-  --tiptap-bg: #212529;
-  --tiptap-fg: #dee2e6;
   --tiptap-border: #495057;
   --tiptap-toolbar-bg: #2b3035;
   --tiptap-toolbar-border: #495057;
+  --tiptap-btn-fg: #dee2e6;
   --tiptap-btn-hover: #343a40;
   --tiptap-btn-active-bg: #495057;
   --tiptap-btn-active-border: #6c757d;
   --tiptap-sep: #495057;
-  --tiptap-muted: #adb5bd;
-  --tiptap-placeholder: #6c757d;
-  --tiptap-code-bg: #343a40;
-  --tiptap-quote-border: #6c757d;
   --tiptap-invalid: #ea868f;
 }
 
 .tiptap-field {
   border: 1px solid var(--tiptap-border);
   border-radius: 0.375rem;
-  background: var(--tiptap-bg);
-  color: var(--tiptap-fg);
   overflow: hidden;
+  background: transparent;
+  max-height: min(70vh, 42rem);
+  display: flex;
+  flex-direction: column;
 }
 
 .tiptap-field.is-invalid {
@@ -49,12 +41,35 @@
 
 .tiptap-toolbar {
   display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.4rem 0.5rem;
+  background: var(--tiptap-toolbar-bg);
+  color: var(--tiptap-btn-fg);
+}
+
+.tiptap-toolbar--float {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 6;
+  margin: 0.5rem 0.5rem 0;
+  width: auto;
+  border: 1px solid var(--tiptap-border);
+  border-radius: 0.5rem;
+  box-shadow: 0 0.35rem 1rem rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(6px);
+}
+
+.tiptap-toolbar-row {
+  display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
   align-items: center;
-  padding: 0.4rem 0.5rem;
-  border-bottom: 1px solid var(--tiptap-toolbar-border);
-  background: var(--tiptap-toolbar-bg);
+}
+
+.tiptap-toolbar-row + .tiptap-toolbar-row {
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--tiptap-toolbar-border);
 }
 
 .tiptap-btn {
@@ -67,7 +82,7 @@
   padding: 0 0.45rem;
   font-size: 0.85rem;
   line-height: 1;
-  color: var(--tiptap-fg);
+  color: var(--tiptap-btn-fg);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -79,6 +94,48 @@
   height: 1rem;
   display: block;
   flex-shrink: 0;
+}
+
+.tiptap-control {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+}
+
+.tiptap-color {
+  width: 2rem;
+  height: 2rem;
+  padding: 0.15rem;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tiptap-color:hover {
+  background: var(--tiptap-btn-hover);
+}
+
+.tiptap-select {
+  appearance: auto;
+  height: 2rem;
+  max-width: 7.5rem;
+  padding: 0 0.35rem;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: var(--tiptap-btn-fg);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.tiptap-select:hover:not(:disabled) {
+  background: var(--tiptap-btn-hover);
+}
+
+.tiptap-select:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .tiptap-btn:hover {
@@ -97,68 +154,193 @@
   margin: 0 0.15rem;
 }
 
-.tiptap-surface {
+/* Canvas: isolated from admin theme; app CSS owns typography/colors. */
+.tiptap-canvas {
+  color-scheme: light;
+  position: relative;
+  flex: 1 1 auto;
   min-height: 12rem;
-  padding: 0.75rem 1rem;
-  outline: none;
-  color: var(--tiptap-fg);
+  overflow: auto;
+  background: #fff;
+  color: #212529;
 }
 
+.tiptap-surface {
+  min-height: 12rem;
+  padding: 0.75rem 1rem 1.25rem;
+  outline: none;
+}
+
+.tiptap-surface.ProseMirror,
 .tiptap-surface .ProseMirror {
   min-height: 10rem;
   outline: none;
-  color: var(--tiptap-fg);
 }
 
-.tiptap-surface .ProseMirror p {
+/* Editor-only chrome (not part of published HTML appearance) */
+.tiptap-canvas .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #adb5bd;
+  pointer-events: none;
+  height: 0;
+}
+
+.tiptap-canvas .ProseMirror .selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, #0d6efd 18%, transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tiptap-canvas .ProseMirror .column-resize-handle {
+  position: absolute;
+  right: -1px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #0d6efd;
+  cursor: col-resize;
+  z-index: 2;
+}
+
+.tiptap-canvas .ProseMirror.resize-cursor {
+  cursor: col-resize;
+}
+
+.tiptap-canvas .ProseMirror th,
+.tiptap-canvas .ProseMirror td {
+  position: relative;
+}
+
+/* Fallback prose when app did not load frontend content CSS */
+.tiptap-canvas:not([data-tiptap-canvas-themed]) .ProseMirror {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #212529;
+}
+
+.tiptap-canvas:not([data-tiptap-canvas-themed]) .ProseMirror p {
   margin: 0 0 0.75rem;
 }
 
-.tiptap-surface .ProseMirror img.tiptap-image,
-.tiptap-surface .ProseMirror img {
-  max-width: 100%;
-  height: auto;
-  border-radius: 0.25rem;
-  display: inline-block;
-}
-
-.tiptap-surface .ProseMirror [style*="text-align: center"] img,
-.tiptap-surface .ProseMirror [style*="text-align:center"] img {
-  display: block;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.tiptap-surface .ProseMirror h2 {
+.tiptap-canvas:not([data-tiptap-canvas-themed]) .ProseMirror h2 {
   font-size: 1.35rem;
   margin: 1rem 0 0.5rem;
 }
 
-.tiptap-surface .ProseMirror ul,
-.tiptap-surface .ProseMirror ol {
+.tiptap-canvas:not([data-tiptap-canvas-themed]) .ProseMirror a {
+  color: #0d6efd;
+  text-decoration: underline;
+}
+
+.tiptap-canvas:not([data-tiptap-canvas-themed]) .ProseMirror mark {
+  background: #fff3bf;
+  color: inherit;
+  border-radius: 0.15rem;
+  padding: 0.05em 0.15em;
+}
+
+.tiptap-canvas:not([data-tiptap-canvas-themed]) .ProseMirror ul,
+.tiptap-canvas:not([data-tiptap-canvas-themed]) .ProseMirror ol {
   padding-left: 1.25rem;
   margin: 0 0 0.75rem;
 }
 
-.tiptap-surface .ProseMirror blockquote {
-  border-left: 3px solid var(--tiptap-quote-border);
+.tiptap-canvas:not([data-tiptap-canvas-themed]) .ProseMirror blockquote {
+  border-left: 3px solid #ced4da;
   margin: 0 0 0.75rem;
   padding-left: 0.75rem;
-  color: var(--tiptap-muted);
+  color: #6c757d;
 }
 
-.tiptap-surface .ProseMirror pre {
-  background: var(--tiptap-code-bg);
+.tiptap-canvas:not([data-tiptap-canvas-themed]) .ProseMirror pre {
+  background: #f1f3f5;
   border-radius: 0.25rem;
   padding: 0.75rem;
   overflow-x: auto;
   margin: 0 0 0.75rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
-.tiptap-surface .ProseMirror p.is-editor-empty:first-child::before {
-  content: attr(data-placeholder);
-  float: left;
-  color: var(--tiptap-placeholder);
-  pointer-events: none;
-  height: 0;
+.tiptap-canvas:not([data-tiptap-canvas-themed]) .ProseMirror img {
+  max-width: 100%;
+  height: auto;
+}
+
+.tiptap-canvas:not([data-tiptap-canvas-themed]) .ProseMirror table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0 0 0.75rem;
+  table-layout: fixed;
+}
+
+.tiptap-canvas:not([data-tiptap-canvas-themed]) .ProseMirror th,
+.tiptap-canvas:not([data-tiptap-canvas-themed]) .ProseMirror td {
+  border: 1px solid #ced4da;
+  padding: 0.4rem 0.55rem;
+  vertical-align: top;
+  min-width: 2.5rem;
+}
+
+.tiptap-canvas:not([data-tiptap-canvas-themed]) .ProseMirror th {
+  background: #f8f9fa;
+  font-weight: 600;
+}
+
+/* lowlight tokens (editor decorations; light canvas) */
+.tiptap-canvas .ProseMirror .hljs-comment,
+.tiptap-canvas .ProseMirror .hljs-quote {
+  color: #6c757d;
+  font-style: italic;
+}
+
+.tiptap-canvas .ProseMirror .hljs-keyword,
+.tiptap-canvas .ProseMirror .hljs-selector-tag,
+.tiptap-canvas .ProseMirror .hljs-addition {
+  color: #0550ae;
+}
+
+.tiptap-canvas .ProseMirror .hljs-number,
+.tiptap-canvas .ProseMirror .hljs-string,
+.tiptap-canvas .ProseMirror .hljs-meta .hljs-meta-string,
+.tiptap-canvas .ProseMirror .hljs-literal,
+.tiptap-canvas .ProseMirror .hljs-doctag,
+.tiptap-canvas .ProseMirror .hljs-regexp {
+  color: #0a3069;
+}
+
+.tiptap-canvas .ProseMirror .hljs-title,
+.tiptap-canvas .ProseMirror .hljs-section,
+.tiptap-canvas .ProseMirror .hljs-name,
+.tiptap-canvas .ProseMirror .hljs-selector-id,
+.tiptap-canvas .ProseMirror .hljs-selector-class {
+  color: #953800;
+}
+
+.tiptap-canvas .ProseMirror .hljs-attribute,
+.tiptap-canvas .ProseMirror .hljs-attr,
+.tiptap-canvas .ProseMirror .hljs-variable,
+.tiptap-canvas .ProseMirror .hljs-template-variable,
+.tiptap-canvas .ProseMirror .hljs-class .hljs-title,
+.tiptap-canvas .ProseMirror .hljs-type {
+  color: #116329;
+}
+
+.tiptap-canvas .ProseMirror .hljs-symbol,
+.tiptap-canvas .ProseMirror .hljs-bullet,
+.tiptap-canvas .ProseMirror .hljs-link,
+.tiptap-canvas .ProseMirror .hljs-meta,
+.tiptap-canvas .ProseMirror .hljs-selector-attr,
+.tiptap-canvas .ProseMirror .hljs-selector-pseudo,
+.tiptap-canvas .ProseMirror .hljs-built_in {
+  color: #8250df;
+}
+
+.tiptap-canvas .ProseMirror .hljs-deletion {
+  color: #cf222e;
 }

@@ -2,39 +2,129 @@
   TipTap form field.
 
   Required: name
-  Optional: value (HTML string), id, label, placeholder, asset_base, error
+  Optional:
+    value, id, label, placeholder, asset_base, error
+    canvas_class — outer canvas classes (match frontend wrappers)
+    canvas_inner_class — inner wrapper (e.g. article-content)
+    prose_class — class on ProseMirror root (e.g. content)
+    canvas_stylesheets — list of CSS URLs for frontend content look
 
-  Example:
+  Example (frontend-styled canvas):
     {% include '@tiptap/field.twig' with {
-      name: 'content',
-      value: old.content|default(post.content|default('')),
-      label: 'Content',
-      error: errors.content|default(null)
+      name: 'body',
+      canvas_class: 'blog-details',
+      canvas_inner_class: 'article-content',
+      prose_class: 'content',
+      canvas_stylesheets: ['/assets/css/content-prose.css'],
     } %}
 #}
 {% set field_id = id|default('tiptap_' ~ name|replace({'.': '_', '[': '_', ']': ''})) %}
 {% set assets = asset_base|default('/components/tiptap') %}
 {% set ph = placeholder|default('Start writing…') %}
+{% set prose = prose_class|default('tiptap-prose') %}
+{% set canvas_sheets = canvas_stylesheets|default([]) %}
 
 {% if label is defined and label %}
   <label class="form-label" for="{{ field_id }}_surface">{{ label }}</label>
 {% endif %}
 
+{% for href in canvas_sheets %}
+  <link rel="stylesheet" href="{{ href }}">
+{% endfor %}
+
 <div
   class="tiptap-field{{ error ? ' is-invalid' : '' }}"
   data-tiptap
   data-placeholder="{{ ph|e('html_attr') }}"
+  data-prose-class="{{ prose|e('html_attr') }}"
 >
-  <div class="tiptap-toolbar" role="toolbar" aria-label="Formatting">
-    <button type="button" class="tiptap-btn" data-command="toggleBold" title="Bold"><strong>B</strong></button>
-    <button type="button" class="tiptap-btn" data-command="toggleItalic" title="Italic"><em>I</em></button>
-    <button type="button" class="tiptap-btn" data-command="toggleStrike" title="Strike"><s>S</s></button>
+  {# Canvas uses frontend styles; floating toolbar stays on admin theme. #}
+  <div
+    class="tiptap-canvas{{ canvas_class is defined and canvas_class ? ' ' ~ canvas_class : '' }}"
+    data-tiptap-canvas
+    {% if canvas_sheets %}data-tiptap-canvas-themed{% endif %}
+  >
+  <div class="tiptap-toolbar tiptap-toolbar--float" role="toolbar" aria-label="Formatting">
+    <div class="tiptap-toolbar-row">
+    <button type="button" class="tiptap-btn" data-command="toggleBold" title="Bold" aria-label="Bold">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.5h4.4c2.1 0 3.5 1.1 3.5 2.8 0 1.1-.6 2-1.6 2.4 1.3.4 2.2 1.4 2.2 2.8 0 2-1.6 3-4 3H4zm2 5.2h2.1c1 0 1.6-.5 1.6-1.3S9.1 5.2 8 5.2H6zm0 5.1h2.4c1.2 0 1.9-.5 1.9-1.4s-.7-1.4-2-1.4H6z"/></svg>
+    </button>
+    <button type="button" class="tiptap-btn" data-command="toggleItalic" title="Italic" aria-label="Italic">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.5 2.5h6v1.5H9.7l-2.4 8h2.7V13.5h-6V12H7l2.4-8H6.5z"/></svg>
+    </button>
+    <button type="button" class="tiptap-btn" data-command="toggleUnderline" title="Underline" aria-label="Underline">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.5h1.8v6.2c0 1.7 1.1 2.8 2.7 2.8s2.7-1.1 2.7-2.8V2.5H13V8.7c0 2.7-1.9 4.3-4.5 4.3S4 11.4 4 8.7zm0 10.5h8v1.5H4z"/></svg>
+    </button>
+    <button type="button" class="tiptap-btn" data-command="toggleStrike" title="Strike" aria-label="Strike">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2.5 7.25h11v1.5h-11zm3.2-3.5C6.2 2.7 7.1 2.2 8.4 2.2c1.6 0 2.7.8 3 2.1l-1.6.4c-.2-.7-.7-1-1.4-1-.7 0-1.2.3-1.2.9 0 .4.2.7.8 1H5.7c-.4-.4-.7-1-.7-1.7zm1.4 6.6c.2.8.8 1.2 1.6 1.2.8 0 1.4-.4 1.5-1.1l1.6.35c-.3 1.5-1.5 2.4-3.1 2.4-1.6 0-2.9-.9-3.2-2.4z"/></svg>
+    </button>
+    <button type="button" class="tiptap-btn" data-command="toggleHighlight" title="Highlight" aria-label="Highlight">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2.5 13.5h11v1.25h-11zm1.1-2.05 1.45.55L12.4 4.65l-1.45-.55zm8.55-8.2 1.05 1.05a.75.75 0 0 1 0 1.06L4.95 12.56l-2.1.35.35-2.1L11.1 3.25a.75.75 0 0 1 1.05 0"/></svg>
+    </button>
+    <button type="button" class="tiptap-btn" data-command="setLink" title="Link" aria-label="Link">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.5 9.5a2.75 2.75 0 0 0 3.9.2l1.4-1.4a2.75 2.75 0 0 0-3.9-3.9l-.7.7-.9-.9.7-.7a4 4 0 1 1 5.65 5.66l-1.4 1.4A4 4 0 0 1 5.6 8.6zm3-3a2.75 2.75 0 0 0-3.9-.2l-1.4 1.4a2.75 2.75 0 1 0 3.9 3.9l.7-.7.9.9-.7.7a4 4 0 1 1-5.66-5.66l1.4-1.4A4 4 0 0 1 10.4 7.4z"/></svg>
+    </button>
     <span class="tiptap-sep" aria-hidden="true"></span>
-    <button type="button" class="tiptap-btn" data-command="toggleHeading" data-level="2" title="Heading">H2</button>
-    <button type="button" class="tiptap-btn" data-command="toggleBulletList" title="Bullet list">• List</button>
-    <button type="button" class="tiptap-btn" data-command="toggleOrderedList" title="Ordered list">1. List</button>
-    <button type="button" class="tiptap-btn" data-command="toggleBlockquote" title="Quote">“”</button>
-    <button type="button" class="tiptap-btn" data-command="toggleCodeBlock" title="Code">{}</button>
+    <label class="tiptap-control" title="Text color">
+      <span class="visually-hidden">Text color</span>
+      <input type="color" class="tiptap-color" data-tiptap-color value="#444444" aria-label="Text color">
+    </label>
+    <button type="button" class="tiptap-btn" data-command="unsetColor" title="Clear color" aria-label="Clear color">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3.2 3.2 4.3 2.1 13.9 11.7 12.8 12.8 8.9 8.9H3.5V7.4h3.9zm8.3 1.1H8.6l1.5-1.5zm-7 8.2h8V14h-8z"/></svg>
+    </button>
+    <select class="tiptap-select" data-tiptap-font-family title="Font family" aria-label="Font family">
+      <option value="">Font</option>
+      <option value="Georgia, serif">Georgia</option>
+      <option value="Times New Roman, Times, serif">Times</option>
+      <option value="Arial, Helvetica, sans-serif">Arial</option>
+      <option value="Helvetica Neue, Helvetica, Arial, sans-serif">Helvetica</option>
+      <option value="Verdana, Geneva, sans-serif">Verdana</option>
+      <option value="Trebuchet MS, Helvetica, sans-serif">Trebuchet</option>
+      <option value="Courier New, Courier, monospace">Courier</option>
+      <option value="ui-monospace, SFMono-Regular, Menlo, monospace">Mono</option>
+    </select>
+    <select class="tiptap-select" data-tiptap-font-size title="Font size" aria-label="Font size">
+      <option value="">Size</option>
+      <option value="12px">12</option>
+      <option value="14px">14</option>
+      <option value="16px">16</option>
+      <option value="18px">18</option>
+      <option value="20px">20</option>
+      <option value="24px">24</option>
+      <option value="32px">32</option>
+    </select>
+    <span class="tiptap-sep" aria-hidden="true"></span>
+    <button type="button" class="tiptap-btn" data-command="toggleHeading" data-level="2" title="Heading" aria-label="Heading">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2.5 2.5h1.8v4.2h5.4V2.5H11.5V13.5h-1.8V8.2H4.3v5.3H2.5z"/></svg>
+    </button>
+    <button type="button" class="tiptap-btn" data-command="toggleBulletList" title="Bullet list" aria-label="Bullet list">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 3.75a1 1 0 1 1 0-2 1 1 0 0 1 0 2m3-1.25h8v1.5H6zm0 5h8v1.5H6zm0 5h8v1.5H6zM3 8.75a1 1 0 1 1 0-2 1 1 0 0 1 0 2m0 5a1 1 0 1 1 0-2 1 1 0 0 1 0 2"/></svg>
+    </button>
+    <button type="button" class="tiptap-btn" data-command="toggleOrderedList" title="Ordered list" aria-label="Ordered list">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 2.2h1.2V5H2zm4 .3h8v1.5H6zm0 5h8v1.5H6zm0 5h8v1.5H6zM2.1 7.1h1.7v1.1H2.8l1.2 1.7H2.5L1.4 8.2h.7zm.1 4.4h.9c.5 0 .8.2.8.6s-.3.6-.8.6h-.4v1h.5c.5 0 .9.2.9.7s-.4.7-1 .7H2.1v-1h.8c.2 0 .3-.1.3-.2s-.1-.2-.3-.2h-.8v-1h.7c.2 0 .3-.1.3-.2s-.1-.2-.3-.2h-.8z"/></svg>
+    </button>
+    <button type="button" class="tiptap-btn" data-command="toggleBlockquote" title="Quote" aria-label="Quote">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3.5 4.5h4v3.2c0 2.3-1.3 3.8-3.5 4.3l-.5-1.3c1.2-.4 1.9-1.3 2-2.5H3.5zm6 0h4v3.2c0 2.3-1.3 3.8-3.5 4.3l-.5-1.3c1.2-.4 1.9-1.3 2-2.5H9.5z"/></svg>
+    </button>
+    <button type="button" class="tiptap-btn" data-command="toggleCodeBlock" title="Code" aria-label="Code">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="m5.4 3.3 1.1.8L3.9 8l2.6 3.9-1.1.8L2 8zm5.2 0L14 8l-3.4 4.7-1.1-.8L12.1 8 9.5 4.1z"/></svg>
+    </button>
+    <select class="tiptap-select" data-tiptap-code-language title="Code language" aria-label="Code language" disabled>
+      <option value="">Lang</option>
+      <option value="plaintext">Plain</option>
+      <option value="bash">Bash</option>
+      <option value="css">CSS</option>
+      <option value="html">HTML</option>
+      <option value="javascript">JavaScript</option>
+      <option value="json">JSON</option>
+      <option value="markdown">Markdown</option>
+      <option value="php">PHP</option>
+      <option value="python">Python</option>
+      <option value="sql">SQL</option>
+      <option value="typescript">TypeScript</option>
+      <option value="xml">XML</option>
+      <option value="yaml">YAML</option>
+    </select>
     <span class="tiptap-sep" aria-hidden="true"></span>
     <button type="button" class="tiptap-btn" data-command="setTextAlign" data-align="left" title="Align left" aria-label="Align left">
       <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 3h12v1.5H2zm0 4h8v1.5H2zm0 4h12v1.5H2zm0 4h8v1.5H2z"/></svg>
@@ -48,21 +138,53 @@
     <button type="button" class="tiptap-btn" data-command="setTextAlign" data-align="justify" title="Justify" aria-label="Justify">
       <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 3h12v1.5H2zm0 4h12v1.5H2zm0 4h12v1.5H2zm0 4h12v1.5H2z"/></svg>
     </button>
-    <span class="tiptap-sep" aria-hidden="true"></span>
+    </div>
+    <div class="tiptap-toolbar-row">
     <button type="button" class="tiptap-btn" data-command="insertImage" title="Insert image URL" aria-label="Insert image">
       <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M14 2H2a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1M2 3h12v6.3l-2.2-2.2a.75.75 0 0 0-1.06 0L6.5 11.34 5.03 9.87a.75.75 0 0 0-1.06 0L2 11.84zm3.25 2.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5"/></svg>
     </button>
     <span class="tiptap-sep" aria-hidden="true"></span>
-    <button type="button" class="tiptap-btn" data-command="undo" title="Undo">↶</button>
-    <button type="button" class="tiptap-btn" data-command="redo" title="Redo">↷</button>
+    <button type="button" class="tiptap-btn" data-command="insertTable" title="Insert table" aria-label="Insert table">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1.5 2.5A1 1 0 0 1 2.5 1.5h11a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1zm1 .5v2h4V3zm5 0v2h5V3zm5 3h-5v2.5h5zm0 3.5h-5V12h5zm-6 2.5V9.5h-4V12zm-4-3.5h4V6h-4z"/></svg>
+    </button>
+    <button type="button" class="tiptap-btn" data-command="addColumnAfter" title="Add column" aria-label="Add column">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 2h7v12H2zm1.2 1.2v9.6h4.6V3.2zM11 6.5h1.5V5H14v1.5h1.5V8H14v1.5h-1.5V8H11z"/></svg>
+    </button>
+    <button type="button" class="tiptap-btn" data-command="addRowAfter" title="Add row" aria-label="Add row">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 2h12v7H2zm1.2 1.2v4.6h9.6V3.2zM6.5 11H8v-1.5h1.5V11H11v1.5H9.5V14H8v-1.5H6.5z"/></svg>
+    </button>
+    <button type="button" class="tiptap-btn" data-command="deleteColumn" title="Delete column" aria-label="Delete column">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 2h7v12H2zm1.2 1.2v9.6h4.6V3.2zm8.3 3.8 1.1-1.1 1.1 1.1.9-.9-1.1-1.1 1.1-1.1-.9-.9-1.1 1.1-1.1-1.1-.9.9 1.1 1.1-1.1 1.1z"/></svg>
+    </button>
+    <button type="button" class="tiptap-btn" data-command="deleteRow" title="Delete row" aria-label="Delete row">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 2h12v7H2zm1.2 1.2v4.6h9.6V3.2zm2.8 8.3 1.1 1.1 1.1-1.1.9.9-1.1 1.1 1.1 1.1-.9.9-1.1-1.1-1.1 1.1-.9-.9 1.1-1.1-1.1-1.1z"/></svg>
+    </button>
+    <button type="button" class="tiptap-btn" data-command="deleteTable" title="Delete table" aria-label="Delete table">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 2h9.5v1.5H3.5v9H2zm2.5 2.5H14V14H4.5zm1.5 1.5v7H12.5v-7zm1.7 1.5 1.3 1.3 1.3-1.3.9.9-1.3 1.3 1.3 1.3-.9.9-1.3-1.3-1.3 1.3-.9-.9 1.3-1.3-1.3-1.3z"/></svg>
+    </button>
+    <span class="tiptap-sep" aria-hidden="true"></span>
+    <button type="button" class="tiptap-btn" data-command="undo" title="Undo" aria-label="Undo">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5.2 3.3 2 6.5l3.2 3.2.9-.9-1.6-1.6H9a3.5 3.5 0 1 1 0 7H7v1.5h2a5 5 0 1 0 0-10H4.5l1.6-1.6z"/></svg>
+    </button>
+    <button type="button" class="tiptap-btn" data-command="redo" title="Redo" aria-label="Redo">
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="m10.8 3.3-.9.9 1.6 1.6H7a5 5 0 1 0 0 10h2V14H7a3.5 3.5 0 1 1 0-7h5.1l-1.6 1.6.9.9L14 6.5z"/></svg>
+    </button>
+    </div>
   </div>
 
-  {# Keep mount node empty — TipTap owns DOM; initial HTML lives only in the textarea. #}
-  <div
-    id="{{ field_id }}_surface"
-    class="tiptap-surface"
-    data-tiptap-surface
-  ></div>
+    {% if canvas_inner_class is defined and canvas_inner_class %}
+      <div class="{{ canvas_inner_class }}">
+    {% endif %}
+      {# Keep mount node empty — TipTap owns DOM; initial HTML lives only in the textarea. #}
+      <div
+        id="{{ field_id }}_surface"
+        class="tiptap-surface"
+        data-tiptap-surface
+      ></div>
+    {% if canvas_inner_class is defined and canvas_inner_class %}
+      </div>
+    {% endif %}
+  </div>
 
   <textarea
     id="{{ field_id }}"

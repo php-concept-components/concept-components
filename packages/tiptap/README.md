@@ -71,6 +71,20 @@ The field syncs **HTML** into a hidden `<textarea name="…">` on each update (c
 
 Optional Twig overrides: `asset_base`, `placeholder`, `id`.
 
+**Frontend-styled canvas** (recommended when admin theme ≠ site theme):
+
+```twig
+{% include '@tiptap/field.twig' with {
+  name: 'body',
+  canvas_class: 'blog-details',
+  canvas_inner_class: 'article-content',
+  prose_class: 'content',
+  canvas_stylesheets: ['/assets/css/content-prose.css'],
+} %}
+```
+
+Toolbar follows the admin theme; the canvas loads your public content CSS so WYSIWYG matches the site.
+
 ## Render on the frontend
 
 ```twig
@@ -92,6 +106,6 @@ $clean = $converter->sanitize($html); // schema round-trip
 ## Notes
 
 - Editable product scaffold: fork into the app if you need a custom toolbar.
-- Bundled extensions: StarterKit + **Image** (URL prompt) + **TextAlign** (L/C/R/J on paragraph/heading).
+- Bundled extensions: StarterKit (incl. **Link**, **Underline**) + **Highlight** + **Image** + **TextAlign** + **Table** (TableKit).
 - Extend further in `assets-src/entry.js`, then `npm run build`.
 - Prefer storing sanitized HTML (or JSON + HTML cache) — call `ContentConverter::sanitize()` before save if content is untrusted.
