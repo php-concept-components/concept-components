@@ -16,7 +16,7 @@ final class DebugBarComponent implements ComponentInterface
     private const string PUBLIC_PATH_KEY = 'public';
     private const string ASSETS_TARGET = 'components/debug-bar/dist';
 
-    private string $packageDir = __DIR__ . '/..';
+    private string $componentDir = __DIR__;
 
     public function __construct(
         private readonly PathManager $pathManager,
@@ -39,7 +39,7 @@ final class DebugBarComponent implements ComponentInterface
 
     public function routes(): string
     {
-        return $this->packageDir . '/routes/debug-bar.php';
+        return $this->componentDir . '/routes.php';
     }
 
     public function providers(): array
@@ -62,7 +62,7 @@ final class DebugBarComponent implements ComponentInterface
     public function configPaths(): array
     {
         return [
-            $this->packageDir . '/config/debug-bar.php',
+            $this->componentDir . '/debug-bar.php',
         ];
     }
 

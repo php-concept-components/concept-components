@@ -50,7 +50,7 @@ APP_DEBUG=true
 
 ## Configuration
 
-Defaults come from the component (`config/debug-bar.php`) via `configPaths()` / `mergeDefaults`.
+Defaults come from the component (`debug-bar.php` next to `DebugBarComponent`) via `configPaths()` / `mergeDefaults`.
 
 **Priority (weak → strong):** component defaults → app config → `.env` (no env keys yet)
 
