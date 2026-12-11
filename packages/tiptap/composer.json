@@ -1,0 +1,20 @@
+{
+    "name": "php-concept/component-tiptap",
+    "description": "Concept component — TipTap rich text editor (Twig field + assets + PHP HTML/JSON helpers)",
+    "type": "library",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Concept\\Components\\TipTap\\": "src/"
+        }
+    },
+    "require": {
+        "php": "^8.4",
+        "php-concept/core-2": "^1.0",
+        "php-concept/extension-components": "^3.0",
+        "php-concept/extension-config": "^3.0",
+        "php-concept/extension-path-manager": "^3.0",
+        "twig/twig": "^3.0",
+        "ueberdosis/tiptap-php": "^2.0"
+    }
+}

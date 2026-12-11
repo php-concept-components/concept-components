@@ -23,6 +23,7 @@ concept-components/
 │   ├── auth-api-token/       → php-concept/component-auth-api-token
 │   ├── debug-bar/            → php-concept/component-debug-bar
 │   ├── health/               → php-concept/component-health
+│   ├── tiptap/               → php-concept/component-tiptap
 │   └── …
 ├── packages.json             # monorepo path → split repo name
 ├── scripts/
@@ -102,6 +103,7 @@ docker compose exec api composer console …   # if the assembly has console
 | `packages/auth-api-token` | `php-concept/component-auth-api-token` |
 | `packages/debug-bar` | `php-concept/component-debug-bar` |
 | `packages/health` | `php-concept/component-health` |
+| `packages/tiptap` | `php-concept/component-tiptap` |
 
 ---
 

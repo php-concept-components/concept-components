@@ -1,0 +1,99 @@
+.tiptap-field {
+  border: 1px solid #ced4da;
+  border-radius: 0.375rem;
+  background: #fff;
+  overflow: hidden;
+}
+
+.tiptap-field.is-invalid {
+  border-color: #dc3545;
+}
+
+.tiptap-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid #e9ecef;
+  background: #f8f9fa;
+}
+
+.tiptap-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 0.25rem;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.45rem;
+  font-size: 0.85rem;
+  line-height: 1;
+  color: #212529;
+  cursor: pointer;
+}
+
+.tiptap-btn:hover {
+  background: #e9ecef;
+}
+
+.tiptap-btn.is-active {
+  background: #dee2e6;
+  border-color: #ced4da;
+}
+
+.tiptap-sep {
+  width: 1px;
+  height: 1.25rem;
+  background: #ced4da;
+  margin: 0 0.15rem;
+}
+
+.tiptap-surface {
+  min-height: 12rem;
+  padding: 0.75rem 1rem;
+  outline: none;
+}
+
+.tiptap-surface .ProseMirror {
+  min-height: 10rem;
+  outline: none;
+}
+
+.tiptap-surface .ProseMirror p {
+  margin: 0 0 0.75rem;
+}
+
+.tiptap-surface .ProseMirror h2 {
+  font-size: 1.35rem;
+  margin: 1rem 0 0.5rem;
+}
+
+.tiptap-surface .ProseMirror ul,
+.tiptap-surface .ProseMirror ol {
+  padding-left: 1.25rem;
+  margin: 0 0 0.75rem;
+}
+
+.tiptap-surface .ProseMirror blockquote {
+  border-left: 3px solid #ced4da;
+  margin: 0 0 0.75rem;
+  padding-left: 0.75rem;
+  color: #6c757d;
+}
+
+.tiptap-surface .ProseMirror pre {
+  background: #f1f3f5;
+  border-radius: 0.25rem;
+  padding: 0.75rem;
+  overflow-x: auto;
+  margin: 0 0 0.75rem;
+}
+
+.tiptap-surface .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #adb5bd;
+  pointer-events: none;
+  height: 0;
+}

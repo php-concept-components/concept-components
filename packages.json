@@ -4,6 +4,7 @@
     "packages": {
         "packages/auth-api-token": "component-auth-api-token",
         "packages/debug-bar": "component-debug-bar",
-        "packages/health": "component-health"
+        "packages/health": "component-health",
+        "packages/tiptap": "component-tiptap"
     }
 }

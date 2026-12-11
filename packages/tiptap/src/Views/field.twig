@@ -1,0 +1,64 @@
+{#
+  TipTap form field.
+
+  Required: name
+  Optional: value (HTML string), id, label, placeholder, cdn_version, asset_base, error
+
+  Example:
+    {% include '@tiptap/field.twig' with {
+      name: 'content',
+      value: old.content|default(post.content|default('')),
+      label: 'Content',
+      error: errors.content|default(null)
+    } %}
+#}
+{% set field_id = id|default('tiptap_' ~ name|replace({'.': '_', '[': '_', ']': ''})) %}
+{% set cdn = cdn_version|default('3.35.2') %}
+{% set assets = asset_base|default('/components/tiptap') %}
+{% set ph = placeholder|default('Start writing…') %}
+
+{% if label is defined and label %}
+  <label class="form-label" for="{{ field_id }}_surface">{{ label }}</label>
+{% endif %}
+
+<div
+  class="tiptap-field{{ error ? ' is-invalid' : '' }}"
+  data-tiptap
+  data-cdn-version="{{ cdn|e('html_attr') }}"
+  data-placeholder="{{ ph|e('html_attr') }}"
+>
+  <div class="tiptap-toolbar" role="toolbar" aria-label="Formatting">
+    <button type="button" class="tiptap-btn" data-command="toggleBold" title="Bold"><strong>B</strong></button>
+    <button type="button" class="tiptap-btn" data-command="toggleItalic" title="Italic"><em>I</em></button>
+    <button type="button" class="tiptap-btn" data-command="toggleStrike" title="Strike"><s>S</s></button>
+    <span class="tiptap-sep" aria-hidden="true"></span>
+    <button type="button" class="tiptap-btn" data-command="toggleHeading" data-level="2" title="Heading">H2</button>
+    <button type="button" class="tiptap-btn" data-command="toggleBulletList" title="Bullet list">• List</button>
+    <button type="button" class="tiptap-btn" data-command="toggleOrderedList" title="Ordered list">1. List</button>
+    <button type="button" class="tiptap-btn" data-command="toggleBlockquote" title="Quote">“”</button>
+    <button type="button" class="tiptap-btn" data-command="toggleCodeBlock" title="Code">{}</button>
+    <span class="tiptap-sep" aria-hidden="true"></span>
+    <button type="button" class="tiptap-btn" data-command="undo" title="Undo">↶</button>
+    <button type="button" class="tiptap-btn" data-command="redo" title="Redo">↷</button>
+  </div>
+
+  <div
+    id="{{ field_id }}_surface"
+    class="tiptap-surface"
+    data-tiptap-surface
+  >{{ value|default('')|raw }}</div>
+
+  <textarea
+    id="{{ field_id }}"
+    class="tiptap-input"
+    name="{{ name }}"
+    hidden
+  >{{ value|default('') }}</textarea>
+</div>
+
+{% if error %}
+  <div class="invalid-feedback d-block">{{ error }}</div>
+{% endif %}
+
+<link rel="stylesheet" href="{{ assets }}/tiptap-editor.css">
+<script type="module" src="{{ assets }}/tiptap-editor.js"></script>
