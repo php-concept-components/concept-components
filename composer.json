@@ -6,6 +6,7 @@
     "require": {
         "php": "^8.4",
         "php-concept/component-auth-api-token": "^1.0",
+        "php-concept/component-finder": "^1.0",
         "php-concept/component-health": "^1.0",
         "php-concept/component-tiptap": "^1.0"
     },
@@ -22,6 +23,7 @@
                 "versions": {
                     "php-concept/component-auth-api-token": "1.0.0",
                     "php-concept/component-debug-bar": "1.0.0",
+                    "php-concept/component-finder": "1.0.0",
                     "php-concept/component-health": "1.0.0",
                     "php-concept/component-tiptap": "1.0.0"
                 }
@@ -52,6 +54,7 @@
                     "php-concept/extension-database-eloquent": "3.0.0",
                     "php-concept/extension-error-handler-whoops": "3.0.0",
                     "php-concept/extension-event": "3.0.0",
+                    "php-concept/extension-filesystem-flysystem": "3.0.0",
                     "php-concept/extension-form-request": "3.0.0",
                     "php-concept/extension-http": "3.0.0",
                     "php-concept/extension-json": "3.0.0",

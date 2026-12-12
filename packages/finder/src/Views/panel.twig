@@ -1,0 +1,21 @@
+{# VueFinder mount. Pass api_base, csrf_token, initial_path, asset_base, locale, locales, theme. #}
+{% set assets = asset_base|default('/components/finder') %}
+{% set path = initial_path|default('local://') %}
+{% set ui_locale = locale|default('en') %}
+{% set extra_locales = locales|default([]) %}
+{% set ui_theme = theme|default('silver') %}
+
+<link rel="stylesheet" href="{{ assets }}/finder.css">
+
+<div
+  class="finder-root border rounded bg-body"
+  data-finder
+  data-api-base="{{ api_base }}"
+  data-asset-base="{{ assets }}"
+  data-csrf="{{ csrf_token }}"
+  data-initial-path="{{ path }}"
+  data-locale="{{ ui_locale }}"
+  data-locales="{{ extra_locales|join(',') }}"
+  data-theme="{{ ui_theme }}"
+  style="min-height: 32rem; height: calc(100vh - 14rem);"
+></div>
