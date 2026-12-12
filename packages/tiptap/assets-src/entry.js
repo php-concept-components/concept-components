@@ -11,7 +11,175 @@ import { common, createLowlight } from 'lowlight'
 const lowlight = createLowlight(common)
 const mounted = new WeakSet()
 
-function runCommand(editor, command, dataset) {
+function finderEnabled(root) {
+  return root instanceof HTMLElement && Boolean(root.dataset.finderApi)
+}
+
+function finderOptionsFromRoot(root, overrides = {}) {
+  if (!finderEnabled(root)) {
+    return null
+  }
+
+  const mimeCsv = Object.prototype.hasOwnProperty.call(overrides, 'mime')
+    ? overrides.mime
+    : (root.dataset.finderMime || 'image/')
+  const mime = String(mimeCsv || '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean)
+
+  return {
+    apiBase: root.dataset.finderApi,
+    assetBase: root.dataset.finderAssetBase || '/components/finder',
+    csrf: root.dataset.finderCsrf || '',
+    locale: root.dataset.finderLocale || 'en',
+    locales: root.dataset.finderLocales || '',
+    theme: root.dataset.finderTheme || 'silver',
+    initialPath: root.dataset.finderInitialPath || 'media://',
+    selectionMode: 'single',
+    selectionFilterType: 'files',
+    selectionFilterMimeIncludes: mime,
+    title: overrides.title || root.dataset.finderTitle || 'Select image',
+  }
+}
+
+async function pickWithFinder(root, overrides = {}) {
+  const options = finderOptionsFromRoot(root, overrides)
+  if (!options) {
+    return null
+  }
+  const api = window.ConceptFinder
+  if (!api || typeof api.pick !== 'function') {
+    console.warn('[tiptap] ConceptFinder.pick is unavailable — load finder.js first')
+    return null
+  }
+  const item = await api.pick(options)
+  if (!item) {
+    return null
+  }
+  const url = typeof api.resolveUrl === 'function' ? api.resolveUrl(item) : item.url
+  return url || null
+}
+
+function linkAttrsFromHref(href, openInNewTab) {
+  const trimmed = href.trim()
+  if (trimmed === '') {
+    return { href: '' }
+  }
+  if (openInNewTab) {
+    return {
+      href: trimmed,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    }
+  }
+  return {
+    href: trimmed,
+    target: null,
+    rel: null,
+  }
+}
+
+/**
+ * @returns {Promise<{href: string, target?: string|null, rel?: string|null}|null>}
+ *   null = cancel; href '' = remove link
+ */
+function askLinkAttrs(previous, root) {
+  const prevHref = previous?.href || ''
+  const prevBlank = previous?.target === '_blank'
+
+  if (!finderEnabled(root)) {
+    const next = window.prompt('Link URL', prevHref || 'https://')
+    if (next === null) {
+      return Promise.resolve(null)
+    }
+    // Without dialog: external http(s) → new tab; relative/internal → same tab
+    const openBlank = /^https?:\/\//i.test(next.trim())
+    return Promise.resolve(linkAttrsFromHref(next, openBlank))
+  }
+
+  return new Promise((resolve) => {
+    let settled = false
+    const overlay = document.createElement('div')
+    overlay.className = 'tiptap-link-overlay'
+    overlay.innerHTML = `
+      <div class="tiptap-link-dialog card shadow border-0" role="dialog" aria-modal="true" aria-label="Link">
+        <div class="card-body">
+          <h2 class="h6 mb-3">Link</h2>
+          <div class="mb-3">
+            <label class="form-label" for="tiptap-link-href">URL</label>
+            <input id="tiptap-link-href" class="form-control" type="url" inputmode="url" autocomplete="off" placeholder="https://… or /media/…">
+          </div>
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="tiptap-link-blank">
+            <label class="form-check-label" for="tiptap-link-blank">Open in new tab</label>
+          </div>
+          <div class="d-flex flex-wrap gap-2 align-items-center">
+            <button type="button" class="btn btn-outline-secondary btn-sm me-auto" data-link-files>From files</button>
+            <button type="button" class="btn btn-outline-danger btn-sm" data-link-remove>Remove</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-link-cancel>Cancel</button>
+            <button type="button" class="btn btn-primary btn-sm" data-link-apply>Apply</button>
+          </div>
+        </div>
+      </div>
+    `
+    const input = overlay.querySelector('#tiptap-link-href')
+    const blank = overlay.querySelector('#tiptap-link-blank')
+    input.value = prevHref && prevHref !== 'https://' ? prevHref : ''
+    blank.checked = prevBlank || (!prevHref && true)
+    document.body.appendChild(overlay)
+    input.focus()
+    input.select()
+
+    const finish = (value) => {
+      if (settled) {
+        return
+      }
+      settled = true
+      document.removeEventListener('keydown', onKey)
+      overlay.remove()
+      resolve(value)
+    }
+
+    const applyFromInput = () => finish(linkAttrsFromHref(input.value, blank.checked))
+
+    const onKey = (event) => {
+      if (event.key === 'Escape') {
+        finish(null)
+      }
+      if (event.key === 'Enter' && event.target === input) {
+        event.preventDefault()
+        applyFromInput()
+      }
+    }
+
+    overlay.addEventListener('click', (event) => {
+      if (event.target === overlay) {
+        finish(null)
+      }
+    })
+    overlay.querySelector('[data-link-cancel]').addEventListener('click', () => finish(null))
+    overlay.querySelector('[data-link-remove]').addEventListener('click', () => finish({ href: '' }))
+    overlay.querySelector('[data-link-apply]').addEventListener('click', applyFromInput)
+    overlay.querySelector('[data-link-files]').addEventListener('click', async () => {
+      const url = await pickWithFinder(root, {
+        mime: '',
+        title: 'Select file',
+      })
+      if (url) {
+        input.value = url
+        // Internal media links usually stay in the same tab
+        if (url.startsWith('/') || url.startsWith('media://')) {
+          blank.checked = false
+        }
+        input.focus()
+      }
+    })
+    document.addEventListener('keydown', onKey)
+  })
+}
+
+function runCommand(editor, command, dataset, root) {
   const chain = editor.chain().focus()
 
   switch (command) {
@@ -36,15 +204,22 @@ function runCommand(editor, command, dataset) {
     case 'toggleCodeBlock':
       return chain.toggleCodeBlock().run()
     case 'setLink': {
-      const previous = editor.getAttributes('link').href || 'https://'
-      const href = window.prompt('Link URL', previous)
-      if (href === null) {
-        return false
-      }
-      if (href.trim() === '') {
-        return chain.extendMarkRange('link').unsetLink().run()
-      }
-      return chain.extendMarkRange('link').setLink({ href: href.trim() }).run()
+      const previous = editor.getAttributes('link')
+      askLinkAttrs(previous, root).then((attrs) => {
+        if (attrs === null) {
+          return
+        }
+        if (!attrs.href) {
+          editor.chain().focus().extendMarkRange('link').unsetLink().run()
+          return
+        }
+        editor.chain().focus().extendMarkRange('link').setLink({
+          href: attrs.href,
+          target: attrs.target ?? null,
+          rel: attrs.rel ?? null,
+        }).run()
+      })
+      return true
     }
     case 'unsetLink':
       return chain.unsetLink().run()
@@ -78,6 +253,18 @@ function runCommand(editor, command, dataset) {
       return chain.updateAttributes('codeBlock', { language }).run()
     }
     case 'insertImage': {
+      if (finderEnabled(root)) {
+        pickWithFinder(root, {
+          mime: root.dataset.finderMime || 'image/',
+          title: root.dataset.finderTitle || 'Select image',
+        }).then((src) => {
+          if (!src) {
+            return
+          }
+          editor.chain().focus().setImage({ src }).run()
+        })
+        return true
+      }
       const src = window.prompt('Image URL')
       if (!src) {
         return false
@@ -204,6 +391,12 @@ function mountField(root) {
         codeBlock: false,
         link: {
           openOnClick: false,
+          // Per-link target/rel come from the Link dialog; no forced defaults.
+          HTMLAttributes: {
+            target: null,
+            rel: null,
+            class: null,
+          },
         },
       }),
       CodeBlockLowlight.configure({
@@ -303,7 +496,7 @@ function mountField(root) {
       if (!command) {
         return
       }
-      runCommand(editor, command, btn.dataset)
+      runCommand(editor, command, btn.dataset, root)
       syncActive()
     })
   })
@@ -311,7 +504,7 @@ function mountField(root) {
   const colorInput = root.querySelector('[data-tiptap-color]')
   if (colorInput instanceof HTMLInputElement) {
     colorInput.addEventListener('input', () => {
-      runCommand(editor, 'setColor', { value: colorInput.value })
+      runCommand(editor, 'setColor', { value: colorInput.value }, root)
       syncActive()
     })
   }
@@ -319,7 +512,7 @@ function mountField(root) {
   const fontFamily = root.querySelector('[data-tiptap-font-family]')
   if (fontFamily instanceof HTMLSelectElement) {
     fontFamily.addEventListener('change', () => {
-      runCommand(editor, 'setFontFamily', { value: fontFamily.value })
+      runCommand(editor, 'setFontFamily', { value: fontFamily.value }, root)
       syncActive()
     })
   }
@@ -327,7 +520,7 @@ function mountField(root) {
   const fontSize = root.querySelector('[data-tiptap-font-size]')
   if (fontSize instanceof HTMLSelectElement) {
     fontSize.addEventListener('change', () => {
-      runCommand(editor, 'setFontSize', { value: fontSize.value })
+      runCommand(editor, 'setFontSize', { value: fontSize.value }, root)
       syncActive()
     })
   }
@@ -335,7 +528,7 @@ function mountField(root) {
   const language = root.querySelector('[data-tiptap-code-language]')
   if (language instanceof HTMLSelectElement) {
     language.addEventListener('change', () => {
-      runCommand(editor, 'setCodeLanguage', { value: language.value || null })
+      runCommand(editor, 'setCodeLanguage', { value: language.value || null }, root)
       syncActive()
     })
   }

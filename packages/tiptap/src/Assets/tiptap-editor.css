@@ -344,3 +344,21 @@
 .tiptap-canvas .ProseMirror .hljs-deletion {
   color: #cf222e;
 }
+
+/* Link dialog — Bootstrap/AdminLTE chrome (`card`, `btn`, `form-control`). */
+.tiptap-link-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--bs-emphasis-color, #000) 40%, transparent);
+}
+
+.tiptap-link-dialog {
+  width: min(28rem, 100%);
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+}

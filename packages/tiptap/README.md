@@ -103,6 +103,15 @@ Minimal:
 | `canvas_inner_class` | no | Inner wrapper (e.g. `article-content`) |
 | `prose_class` | no | Class on ProseMirror root (e.g. `content`) |
 | `canvas_stylesheets` | no | List of CSS URLs for frontend look |
+| `finder_api` | no | When set, Link/Image can use Finder (`ConceptFinder.pick`) |
+| `finder_asset_base` | no | Finder assets URL (default `/components/finder`) |
+| `finder_csrf` / `finder_locale` / `finder_theme` | no | Passed into the picker |
+| `finder_initial_path` | no | Default `media://` |
+| `finder_mime` | no | MIME prefixes for Insert image, default `image/` |
+
+With `finder_api`: **Link** opens a dialog (external URL or **From files** → any public file); **Insert image** still picks images only. Without Finder, Link/Image fall back to `prompt`.
+
+Load Finder assets automatically when `finder_api` is set (script order: finder → tiptap).
 
 ### Frontend-styled canvas (recommended)
 

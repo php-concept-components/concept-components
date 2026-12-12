@@ -8,6 +8,9 @@
     canvas_inner_class — inner wrapper (e.g. article-content)
     prose_class — class on ProseMirror root (e.g. content)
     canvas_stylesheets — list of CSS URLs for frontend content look
+    finder_api — when set, Insert image opens ConceptFinder.pick (load finder.js)
+    finder_asset_base, finder_csrf, finder_locale, finder_locales,
+    finder_theme, finder_initial_path, finder_mime, finder_title
 
   Example (frontend-styled canvas):
     {% include '@tiptap/field.twig' with {
@@ -23,6 +26,7 @@
 {% set ph = placeholder|default('Start writing…') %}
 {% set prose = prose_class|default('tiptap-prose') %}
 {% set canvas_sheets = canvas_stylesheets|default([]) %}
+{% set finder_assets = finder_asset_base|default('/components/finder') %}
 
 {% if label is defined and label %}
   <label class="form-label" for="{{ field_id }}_surface">{{ label }}</label>
@@ -37,6 +41,17 @@
   data-tiptap
   data-placeholder="{{ ph|e('html_attr') }}"
   data-prose-class="{{ prose|e('html_attr') }}"
+  {% if finder_api is defined and finder_api %}
+    data-finder-api="{{ finder_api|e('html_attr') }}"
+    data-finder-asset-base="{{ finder_assets|e('html_attr') }}"
+    data-finder-csrf="{{ finder_csrf|default(csrf_token)|e('html_attr') }}"
+    data-finder-locale="{{ finder_locale|default('en')|e('html_attr') }}"
+    data-finder-locales="{{ finder_locales is defined ? finder_locales|join(',') : '' }}"
+    data-finder-theme="{{ finder_theme|default('silver')|e('html_attr') }}"
+    data-finder-initial-path="{{ finder_initial_path|default('media://')|e('html_attr') }}"
+    data-finder-mime="{{ finder_mime|default('image/')|e('html_attr') }}"
+    data-finder-title="{{ finder_title|default('Select image')|e('html_attr') }}"
+  {% endif %}
 >
   {# Canvas uses frontend styles; floating toolbar stays on admin theme. #}
   <div
@@ -61,7 +76,7 @@
     <button type="button" class="tiptap-btn" data-command="toggleHighlight" title="Highlight" aria-label="Highlight">
       <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2.5 13.5h11v1.25h-11zm1.1-2.05 1.45.55L12.4 4.65l-1.45-.55zm8.55-8.2 1.05 1.05a.75.75 0 0 1 0 1.06L4.95 12.56l-2.1.35.35-2.1L11.1 3.25a.75.75 0 0 1 1.05 0"/></svg>
     </button>
-    <button type="button" class="tiptap-btn" data-command="setLink" title="Link" aria-label="Link">
+    <button type="button" class="tiptap-btn" data-command="setLink" title="{{ finder_api is defined and finder_api ? 'Link (URL or file)' : 'Link' }}" aria-label="Link">
       <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.5 9.5a2.75 2.75 0 0 0 3.9.2l1.4-1.4a2.75 2.75 0 0 0-3.9-3.9l-.7.7-.9-.9.7-.7a4 4 0 1 1 5.65 5.66l-1.4 1.4A4 4 0 0 1 5.6 8.6zm3-3a2.75 2.75 0 0 0-3.9-.2l-1.4 1.4a2.75 2.75 0 1 0 3.9 3.9l.7-.7.9.9-.7.7a4 4 0 1 1-5.66-5.66l1.4-1.4A4 4 0 0 1 10.4 7.4z"/></svg>
     </button>
     <span class="tiptap-sep" aria-hidden="true"></span>
@@ -140,7 +155,7 @@
     </button>
     </div>
     <div class="tiptap-toolbar-row">
-    <button type="button" class="tiptap-btn" data-command="insertImage" title="Insert image URL" aria-label="Insert image">
+    <button type="button" class="tiptap-btn" data-command="insertImage" title="{{ finder_api is defined and finder_api ? 'Insert image from files' : 'Insert image URL' }}" aria-label="Insert image">
       <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M14 2H2a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1M2 3h12v6.3l-2.2-2.2a.75.75 0 0 0-1.06 0L6.5 11.34 5.03 9.87a.75.75 0 0 0-1.06 0L2 11.84zm3.25 2.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5"/></svg>
     </button>
     <span class="tiptap-sep" aria-hidden="true"></span>
@@ -198,5 +213,9 @@
   <div class="invalid-feedback d-block">{{ error }}</div>
 {% endif %}
 
+{% if finder_api is defined and finder_api %}
+  <link rel="stylesheet" href="{{ finder_assets }}/finder.css">
+  <script type="module" src="{{ finder_assets }}/finder.js"></script>
+{% endif %}
 <link rel="stylesheet" href="{{ assets }}/tiptap-editor.css">
 <script type="module" src="{{ assets }}/tiptap-editor.js"></script>
