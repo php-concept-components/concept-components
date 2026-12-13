@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "362213ac1dc1fd09159344bc34d097ee",
+    "content-hash": "3a5113be8123aeeab5efc50a9a4e87b3",
     "packages": [
         {
             "name": "brick/math",
@@ -2271,7 +2271,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/auth-api-token",
-                "reference": "1c41380c643c243bbccc7086250fb23842b2cf1f"
+                "reference": "1094b5ec9a367550cf69d8105230e7e364c3534c"
             },
             "require": {
                 "illuminate/database": "^13.1",
@@ -2305,7 +2305,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/finder",
-                "reference": "4e755894dc2a00b42b8d4ecc5a53ee1439a40393"
+                "reference": "6541537be7d663fae424d64bc6cff98573e44411"
             },
             "require": {
                 "laminas/laminas-diactoros": "^3.0",
@@ -2343,7 +2343,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/health",
-                "reference": "56e345237aaba57ecc302b04a65513467739b8d3"
+                "reference": "838cc11090d168fd5d88847c0d9ad5afdd075311"
             },
             "require": {
                 "league/container": "^5.1",
@@ -2377,12 +2377,52 @@
             }
         },
         {
+            "name": "php-concept/component-responsive-image",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "packages/responsive-image",
+                "reference": "f9cfeb14c35c07f305c5c065bffa390a6dc01e2e"
+            },
+            "require": {
+                "league/container": "^5.1",
+                "league/flysystem": "^3.0",
+                "league/route": "^6.0",
+                "php": "^8.4",
+                "php-concept/core-2": "^1.0",
+                "php-concept/extension-components": "^3.0",
+                "php-concept/extension-config": "^3.0",
+                "php-concept/extension-filesystem-flysystem": "^3.0",
+                "php-concept/extension-http": "^3.0",
+                "php-concept/extension-path-manager": "^3.0",
+                "psr/http-message": "^2.0",
+                "twig/twig": "^3.0"
+            },
+            "suggest": {
+                "ext-gd": "Required at runtime to generate thumbs (JPEG/PNG/GIF/WebP)"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Concept\\Components\\ResponsiveImage\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Concept component — on-demand thumbs + HTML srcset / lazy rewriter",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
             "name": "php-concept/component-tiptap",
             "version": "1.0.0",
             "dist": {
                 "type": "path",
                 "url": "packages/tiptap",
-                "reference": "9ca129785fe182fffee36c674f3a44f5cf9eacf4"
+                "reference": "8b589006651f88c91e61744b79525b86b8b0a0b8"
             },
             "require": {
                 "php": "^8.4",
@@ -2392,6 +2432,9 @@
                 "php-concept/extension-path-manager": "^3.0",
                 "twig/twig": "^3.0",
                 "ueberdosis/tiptap-php": "^2.0"
+            },
+            "suggest": {
+                "php-concept/component-responsive-image": "Enables srcset / lazy rewrite in tiptap_html output"
             },
             "type": "library",
             "autoload": {
@@ -5653,7 +5696,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/debug-bar",
-                "reference": "b42e5441f2ea8824ce7fbd9e8f6d2f2c0f5a4a9a"
+                "reference": "59d7faac678c4748a7554280f0ac865edd765469"
             },
             "require": {
                 "laminas/laminas-diactoros": "^3.0",

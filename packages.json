@@ -6,6 +6,7 @@
         "packages/debug-bar": "component-debug-bar",
         "packages/finder": "component-finder",
         "packages/health": "component-health",
+        "packages/responsive-image": "component-responsive-image",
         "packages/tiptap": "component-tiptap"
     }
 }
