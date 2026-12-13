@@ -16,5 +16,8 @@
         "php-concept/extension-path-manager": "^3.0",
         "twig/twig": "^3.0",
         "ueberdosis/tiptap-php": "^2.0"
+    },
+    "suggest": {
+        "php-concept/component-responsive-image": "Enables srcset / lazy rewrite in tiptap_html output"
     }
 }

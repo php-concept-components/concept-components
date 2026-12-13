@@ -23,6 +23,13 @@ use Tiptap\Nodes\TableRow;
  */
 final class ContentConverter
 {
+    /**
+     * @param object|null $imageRewriter Optional ImageHtmlRewriter (rewrite(string): string)
+     */
+    public function __construct(
+        private readonly ?object $imageRewriter = null,
+    ) {}
+
     private function editor(): Editor
     {
         return new Editor([
@@ -57,7 +64,9 @@ final class ContentConverter
      */
     public function toHtml(array|string $document): string
     {
-        return $this->editor()->setContent($document)->getHTML();
+        $html = $this->editor()->setContent($document)->getHTML();
+
+        return $this->applyImageRewrite($html);
     }
 
     /**
@@ -92,5 +101,16 @@ final class ContentConverter
         $clean = $this->editor()->sanitize($document);
 
         return $clean;
+    }
+
+    private function applyImageRewrite(string $html): string
+    {
+        if ($this->imageRewriter === null || !method_exists($this->imageRewriter, 'rewrite')) {
+            return $html;
+        }
+
+        $rewritten = $this->imageRewriter->rewrite($html);
+
+        return is_string($rewritten) ? $rewritten : $html;
     }
 }
