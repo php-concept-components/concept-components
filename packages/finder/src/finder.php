@@ -27,5 +27,7 @@ return [
             'text/csv',
             'application/zip',
         ],
+        // Spaces → `-`, strip path/URL junk; keep Unicode letters (e.g. Cyrillic).
+        'normalize_filenames' => true,
     ],
 ];

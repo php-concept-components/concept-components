@@ -71,8 +71,7 @@ final class UploadPolicy
         }
         $this->assertSize((int) $size);
 
-        $mime = $file->getMimeType() ?: 'application/octet-stream';
-        $this->assertMime($mime);
+        $this->assertMime($this->detectUploadedFileMime($file));
     }
 
     public function assertBinaryContent(string $content, ?string $pathHint = null): void
@@ -138,6 +137,27 @@ final class UploadPolicy
         }
     }
 
+    private function detectUploadedFileMime(UploadedFile $file): string
+    {
+        // Avoid UploadedFile::getMimeType() — it requires symfony/mime.
+        $path = $file->getRealPath();
+        if (is_string($path) && $path !== '' && class_exists(\finfo::class)) {
+            $finfo = new \finfo(FILEINFO_MIME_TYPE);
+            $detected = $finfo->file($path);
+            if (is_string($detected) && $detected !== '') {
+                return $detected;
+            }
+        }
+
+        $client = $file->getClientMimeType();
+        if ($client !== '') {
+            return $client;
+        }
+
+        return $this->mimeFromExtension($file->getClientOriginalName())
+            ?? 'application/octet-stream';
+    }
+
     private function detectMime(string $content, ?string $pathHint): string
     {
         if (class_exists(\finfo::class)) {
@@ -148,23 +168,29 @@ final class UploadPolicy
             }
         }
 
-        if ($pathHint !== null && $pathHint !== '') {
-            $ext = strtolower(pathinfo($pathHint, PATHINFO_EXTENSION));
-            return match ($ext) {
-                'jpg', 'jpeg' => 'image/jpeg',
-                'png' => 'image/png',
-                'gif' => 'image/gif',
-                'webp' => 'image/webp',
-                'svg' => 'image/svg+xml',
-                'pdf' => 'application/pdf',
-                'txt' => 'text/plain',
-                'csv' => 'text/csv',
-                'zip' => 'application/zip',
-                default => 'application/octet-stream',
-            };
+        return $this->mimeFromExtension($pathHint) ?? 'application/octet-stream';
+    }
+
+    private function mimeFromExtension(?string $pathHint): ?string
+    {
+        if ($pathHint === null || $pathHint === '') {
+            return null;
         }
 
-        return 'application/octet-stream';
+        $ext = strtolower(pathinfo($pathHint, PATHINFO_EXTENSION));
+
+        return match ($ext) {
+            'jpg', 'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            'gif' => 'image/gif',
+            'webp' => 'image/webp',
+            'svg' => 'image/svg+xml',
+            'pdf' => 'application/pdf',
+            'txt' => 'text/plain',
+            'csv' => 'text/csv',
+            'zip' => 'application/zip',
+            default => null,
+        };
     }
 
     private function formatBytes(int $bytes): string

@@ -3,6 +3,7 @@
 namespace Concept\Components\Finder\Providers;
 
 use Concept\Components\Finder\Http\FinderApiController;
+use Concept\Components\Finder\Support\FilenameNormalizer;
 use Concept\Components\Finder\Support\FinderConfigKey;
 use Concept\Components\Finder\Support\PsrSymfonyBridge;
 use Concept\Components\Finder\Support\UploadPolicy;
@@ -24,6 +25,7 @@ final class FinderServiceProvider extends AbstractServiceProvider
             FinderApiController::class,
             PsrSymfonyBridge::class,
             UploadPolicy::class,
+            FilenameNormalizer::class,
         ], true);
     }
 
@@ -32,6 +34,7 @@ final class FinderServiceProvider extends AbstractServiceProvider
         $container = $this->getContainer();
 
         $container->add(PsrSymfonyBridge::class)->setShared(true);
+        $container->add(FilenameNormalizer::class)->setShared(true);
 
         $container->add(UploadPolicy::class, static function () use ($container): UploadPolicy {
             $config = ContainerDependency::get($container, ConfigInterface::class);
@@ -67,10 +70,15 @@ final class FinderServiceProvider extends AbstractServiceProvider
         })->setShared(true);
 
         $container->add(FinderApiController::class, static function () use ($container): FinderApiController {
+            $config = ContainerDependency::get($container, ConfigInterface::class);
+
             return new FinderApiController(
                 ContainerDependency::get($container, VueFinderActionFactory::class),
                 ContainerDependency::get($container, PsrSymfonyBridge::class),
                 ContainerDependency::get($container, UploadPolicy::class),
+                ContainerDependency::get($container, FilenameNormalizer::class),
+                ContainerDependency::get($container, FilesystemRegistry::class),
+                $config->getBool(FinderConfigKey::NORMALIZE_FILENAMES, true),
             );
         })->setShared(true);
     }

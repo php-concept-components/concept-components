@@ -2,10 +2,13 @@
 
 namespace Concept\Components\Finder\Http;
 
+use Concept\Components\Finder\Support\FilenameNormalizer;
 use Concept\Components\Finder\Support\PsrSymfonyBridge;
 use Concept\Components\Finder\Support\UploadPolicy;
+use Concept\Extensions\FilesystemFlysystem\FilesystemRegistry;
 use InvalidArgumentException;
 use Laminas\Diactoros\Response\JsonResponse;
+use League\Flysystem\FilesystemOperator;
 use Ozdemir\VueFinder\Actions\VueFinderActionFactory;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -20,6 +23,9 @@ final class FinderApiController
         private readonly VueFinderActionFactory $actions,
         private readonly PsrSymfonyBridge $bridge,
         private readonly UploadPolicy $uploadPolicy,
+        private readonly FilenameNormalizer $filenameNormalizer,
+        private readonly FilesystemRegistry $filesystems,
+        private readonly bool $normalizeFilenames,
     ) {}
 
     public function index(ServerRequestInterface $request): ResponseInterface
@@ -50,6 +56,7 @@ final class FinderApiController
                 throw new InvalidArgumentException('No file uploaded.');
             }
             $this->uploadPolicy->assertUploadedFile($file);
+            $this->normalizeRequestBasename($symfonyRequest);
         });
     }
 
@@ -60,7 +67,9 @@ final class FinderApiController
 
     public function rename(ServerRequestInterface $request): ResponseInterface
     {
-        return $this->run($request, 'rename');
+        return $this->run($request, 'rename', function (SymfonyRequest $symfonyRequest): void {
+            $this->normalizeRequestBasename($symfonyRequest);
+        });
     }
 
     public function move(ServerRequestInterface $request): ResponseInterface
@@ -75,12 +84,16 @@ final class FinderApiController
 
     public function createFolder(ServerRequestInterface $request): ResponseInterface
     {
-        return $this->run($request, 'create-folder');
+        return $this->run($request, 'create-folder', function (SymfonyRequest $symfonyRequest): void {
+            $this->normalizeRequestBasename($symfonyRequest);
+        });
     }
 
     public function createFile(ServerRequestInterface $request): ResponseInterface
     {
-        return $this->run($request, 'create-file');
+        return $this->run($request, 'create-file', function (SymfonyRequest $symfonyRequest): void {
+            $this->normalizeRequestBasename($symfonyRequest);
+        });
     }
 
     public function archive(ServerRequestInterface $request): ResponseInterface
@@ -127,5 +140,73 @@ final class FinderApiController
         } catch (Throwable $e) {
             return new JsonResponse(['message' => $e->getMessage()], 400);
         }
+    }
+
+    private function normalizeRequestBasename(SymfonyRequest $request): void
+    {
+        if (!$this->normalizeFilenames) {
+            return;
+        }
+
+        $payload = $request->getPayload()->all();
+        $name = $payload['name'] ?? null;
+        if (!is_string($name) || $name === '') {
+            return;
+        }
+
+        $directory = $request->get('path');
+        $directory = is_string($directory) ? $directory : '';
+        $ignoreRelative = $this->relativeFromStoragePath(
+            is_string($payload['item'] ?? null) ? $payload['item'] : null,
+        );
+
+        $normalized = $this->filenameNormalizer->unique(
+            $name,
+            function (string $candidate) use ($directory, $ignoreRelative): bool {
+                return $this->basenameExists($directory, $candidate, $ignoreRelative);
+            },
+        );
+
+        $payload['name'] = $normalized;
+        $request->request->replace($payload);
+    }
+
+    private function basenameExists(string $storagePath, string $basename, ?string $ignoreRelative = null): bool
+    {
+        if (!preg_match('#^([^:]+)://(.*)$#', $storagePath, $matches)) {
+            return false;
+        }
+
+        $storage = $matches[1];
+        $dir = trim($matches[2], '/');
+        if (!$this->filesystems->has($storage)) {
+            return false;
+        }
+
+        $relative = $dir === '' ? $basename : $dir . '/' . $basename;
+        if ($ignoreRelative !== null && $relative === $ignoreRelative) {
+            return false;
+        }
+
+        return $this->operator($storage)->fileExists($relative)
+            || $this->operator($storage)->directoryExists($relative);
+    }
+
+    private function relativeFromStoragePath(?string $storagePath): ?string
+    {
+        if ($storagePath === null || $storagePath === '') {
+            return null;
+        }
+        if (!preg_match('#^[^:]+://(.*)$#', $storagePath, $matches)) {
+            return null;
+        }
+        $relative = trim($matches[1], '/');
+
+        return $relative === '' ? null : $relative;
+    }
+
+    private function operator(string $storage): FilesystemOperator
+    {
+        return $this->filesystems->get($storage);
     }
 }

@@ -24,6 +24,7 @@ Config:
 | `finder.theme` | `silver` | VueFinder theme (`midnight`, `ocean`, …) |
 | `finder.max_upload_bytes` | `10485760` (10 MiB) | Max upload / save size (`0` = unlimited). Keep ≤ PHP `upload_max_filesize` / `post_max_size`. |
 | `finder.allowed_mimes` | images/audio/video/pdf/text/zip | Allow-list. Prefix with `/` (`image/`) or exact type. Empty `[]` = any MIME. |
+| `finder.normalize_filenames` | `true` | Sanitize basenames on upload / create-file / create-folder / rename (spaces → `-`, strip path junk; keep Unicode). |
 
 Upload and image-editor **save** are checked on the server (`UploadPolicy`). The UI also gets `maxFileSize` + Uppy `allowedFileTypes` when possible.
 

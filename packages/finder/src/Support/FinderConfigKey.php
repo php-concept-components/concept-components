@@ -17,4 +17,6 @@ final class FinderConfigKey
      * Empty list = any MIME allowed.
      */
     public const string ALLOWED_MIMES = 'finder.allowed_mimes';
+    /** Sanitize basenames on upload / create-file / rename. */
+    public const string NORMALIZE_FILENAMES = 'finder.normalize_filenames';
 }
