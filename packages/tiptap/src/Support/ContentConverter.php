@@ -46,7 +46,7 @@ final class ContentConverter
                 new TableHeader(),
                 new TableCell(),
                 new TextAlign([
-                    'types' => ['heading', 'paragraph'],
+                    'types' => ['heading', 'paragraph', 'image'],
                 ]),
             ],
         ]);

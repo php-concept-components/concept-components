@@ -1,4 +1,4 @@
-import { Editor } from '@tiptap/core'
+import { Editor, mergeAttributes } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
 import Highlight from '@tiptap/extension-highlight'
 import Image from '@tiptap/extension-image'
@@ -10,6 +10,236 @@ import { common, createLowlight } from 'lowlight'
 
 const lowlight = createLowlight(common)
 const mounted = new WeakSet()
+
+const IMAGE_RESIZE_HANDLES = ['top-left', 'top-right', 'bottom-left', 'bottom-right']
+const IMAGE_RESIZE_MIN = 48
+
+/**
+ * TipTap's built-in Image.resize (ResizableNodeView) can leave document-level
+ * mouse/touch listeners attached when drag conflicts with node dragging —
+ * after that the page stops receiving clicks. Custom node view: no node drag,
+ * try/finally cleanup, touchend, and abort when buttons===0.
+ */
+const ResizableImage = Image.extend({
+  draggable: false,
+
+  addNodeView() {
+    return ({ node, editor, getPos, HTMLAttributes }) => {
+      const img = document.createElement('img')
+      img.className = 'tiptap-image'
+      img.draggable = false
+
+      const applyAttrs = (attrs) => {
+        Object.entries(attrs).forEach(([key, value]) => {
+          if (key === 'width' || key === 'height' || value == null) {
+            return
+          }
+          img.setAttribute(key, String(value))
+        })
+        if (attrs.src) {
+          img.src = attrs.src
+        }
+        if (attrs.alt != null) {
+          img.alt = String(attrs.alt)
+        }
+        if (attrs.title != null) {
+          img.title = String(attrs.title)
+        }
+      }
+
+      applyAttrs(mergeAttributes(this.options.HTMLAttributes, HTMLAttributes))
+
+      const wrapper = document.createElement('div')
+      wrapper.dataset.resizeWrapper = ''
+      wrapper.style.position = 'relative'
+      wrapper.style.display = 'inline-block'
+      wrapper.style.maxWidth = '100%'
+      wrapper.appendChild(img)
+
+      const container = document.createElement('div')
+      container.dataset.resizeContainer = ''
+      container.dataset.node = 'image'
+      container.dataset.resizeState = 'false'
+      container.style.display = 'block'
+      container.style.maxWidth = '100%'
+      container.appendChild(wrapper)
+
+      const applySize = (width, height) => {
+        img.style.width = `${width}px`
+        img.style.height = `${height}px`
+      }
+
+      const applyAlign = (align) => {
+        const value = align === 'center' || align === 'right' ? align : 'left'
+        container.style.textAlign = value
+        if (value === 'left') {
+          container.removeAttribute('data-align')
+        } else {
+          container.dataset.align = value
+        }
+      }
+
+      if (node.attrs.width) {
+        img.style.width = `${node.attrs.width}px`
+      }
+      if (node.attrs.height) {
+        img.style.height = `${node.attrs.height}px`
+      }
+      applyAlign(node.attrs.textAlign)
+
+      let resizing = false
+      let activeHandle = null
+      let startX = 0
+      let startY = 0
+      let startW = 0
+      let startH = 0
+      let aspect = 1
+
+      const stopResize = (commit) => {
+        if (!resizing) {
+          return
+        }
+        resizing = false
+        activeHandle = null
+        container.dataset.resizeState = 'false'
+        document.removeEventListener('mousemove', onMouseMove)
+        document.removeEventListener('mouseup', onMouseUp)
+        document.removeEventListener('touchmove', onTouchMove)
+        document.removeEventListener('touchend', onTouchEnd)
+        document.removeEventListener('touchcancel', onTouchEnd)
+
+        if (!commit) {
+          return
+        }
+
+        const width = Math.round(img.getBoundingClientRect().width)
+        const height = Math.round(img.getBoundingClientRect().height)
+        const pos = typeof getPos === 'function' ? getPos() : undefined
+        if (pos === undefined || !editor.isEditable) {
+          return
+        }
+        editor.chain().setNodeSelection(pos).updateAttributes('image', { width, height }).run()
+      }
+
+      const resizeTo = (clientX, clientY) => {
+        if (!resizing || !activeHandle) {
+          return
+        }
+        const dx = clientX - startX
+        const dy = clientY - startY
+        let width = startW
+        if (activeHandle.includes('right')) {
+          width = startW + dx
+        } else if (activeHandle.includes('left')) {
+          width = startW - dx
+        }
+        width = Math.max(IMAGE_RESIZE_MIN, width)
+        const height = Math.max(IMAGE_RESIZE_MIN, width / aspect)
+        applySize(width, height)
+      }
+
+      const onMouseMove = (event) => {
+        if (event.buttons === 0) {
+          stopResize(true)
+          return
+        }
+        resizeTo(event.clientX, event.clientY)
+      }
+
+      const onMouseUp = () => stopResize(true)
+
+      const onTouchMove = (event) => {
+        const touch = event.touches[0]
+        if (!touch) {
+          return
+        }
+        event.preventDefault()
+        resizeTo(touch.clientX, touch.clientY)
+      }
+
+      const onTouchEnd = () => stopResize(true)
+
+      const startResize = (event, direction) => {
+        if (!editor.isEditable) {
+          return
+        }
+        event.preventDefault()
+        event.stopPropagation()
+
+        const point = 'touches' in event ? event.touches[0] : event
+        if (!point) {
+          return
+        }
+
+        stopResize(false)
+        resizing = true
+        activeHandle = direction
+        startX = point.clientX
+        startY = point.clientY
+        startW = img.getBoundingClientRect().width || img.naturalWidth || IMAGE_RESIZE_MIN
+        startH = img.getBoundingClientRect().height || img.naturalHeight || IMAGE_RESIZE_MIN
+        aspect = startH > 0 ? startW / startH : 1
+        container.dataset.resizeState = 'true'
+
+        document.addEventListener('mousemove', onMouseMove)
+        document.addEventListener('mouseup', onMouseUp)
+        document.addEventListener('touchmove', onTouchMove, { passive: false })
+        document.addEventListener('touchend', onTouchEnd)
+        document.addEventListener('touchcancel', onTouchEnd)
+      }
+
+      IMAGE_RESIZE_HANDLES.forEach((direction) => {
+        const handle = document.createElement('div')
+        handle.dataset.resizeHandle = direction
+        handle.style.position = 'absolute'
+        if (direction.includes('top')) {
+          handle.style.top = '0'
+        }
+        if (direction.includes('bottom')) {
+          handle.style.bottom = '0'
+        }
+        if (direction.includes('left')) {
+          handle.style.left = '0'
+        }
+        if (direction.includes('right')) {
+          handle.style.right = '0'
+        }
+        handle.addEventListener('mousedown', (event) => startResize(event, direction))
+        handle.addEventListener('touchstart', (event) => startResize(event, direction), { passive: false })
+        wrapper.appendChild(handle)
+      })
+
+      return {
+        dom: container,
+        update: (updated) => {
+          if (updated.type.name !== 'image') {
+            return false
+          }
+          applyAttrs({
+            src: updated.attrs.src,
+            alt: updated.attrs.alt,
+            title: updated.attrs.title,
+            ...this.options.HTMLAttributes,
+          })
+          if (updated.attrs.width) {
+            img.style.width = `${updated.attrs.width}px`
+          }
+          if (updated.attrs.height) {
+            img.style.height = `${updated.attrs.height}px`
+          }
+          applyAlign(updated.attrs.textAlign)
+          return true
+        },
+        destroy: () => stopResize(false),
+        ignoreMutation: () => true,
+        stopEvent: (event) => {
+          const target = event.target
+          return target instanceof HTMLElement && target.dataset.resizeHandle != null
+        },
+      }
+    }
+  },
+})
 
 function finderEnabled(root) {
   return root instanceof HTMLElement && Boolean(root.dataset.finderApi)
@@ -223,8 +453,19 @@ function runCommand(editor, command, dataset, root) {
     }
     case 'unsetLink':
       return chain.unsetLink().run()
-    case 'setTextAlign':
-      return chain.setTextAlign(dataset.align || 'left').run()
+    case 'setTextAlign': {
+      const align = dataset.align || 'left'
+      if (editor.isActive('image')) {
+        // Images: left/center/right only (justify is a no-op visually).
+        if (align === 'justify') {
+          return false
+        }
+        return chain
+          .updateAttributes('image', { textAlign: align === 'left' ? null : align })
+          .run()
+      }
+      return chain.setTextAlign(align).run()
+    }
     case 'setColor': {
       const color = dataset.value || ''
       if (!color) {
@@ -293,7 +534,7 @@ function runCommand(editor, command, dataset, root) {
   }
 }
 
-function isCommandActive(editor, command, dataset) {
+function isCommandActive(editor, command, dataset, root = null) {
   switch (command) {
     case 'toggleBold':
       return editor.isActive('bold')
@@ -317,8 +558,16 @@ function isCommandActive(editor, command, dataset) {
       return editor.isActive('codeBlock')
     case 'setLink':
       return editor.isActive('link')
-    case 'setTextAlign':
-      return editor.isActive({ textAlign: dataset.align || 'left' })
+    case 'setTextAlign': {
+      const align = dataset.align || 'left'
+      if (editor.isActive('image')) {
+        const current = editor.getAttributes('image').textAlign || 'left'
+        return current === align
+      }
+      return editor.isActive({ textAlign: align })
+    }
+    case 'toggleSource':
+      return root?.classList.contains('is-source-mode') === true
     case 'setColor':
       return Boolean(editor.getAttributes('textStyle').color)
     case 'insertImage':
@@ -333,6 +582,49 @@ function isCommandActive(editor, command, dataset) {
     default:
       return false
   }
+}
+
+/** Pretty-print TipTap's compact getHTML() for the source view (display only). */
+function formatHtml(html) {
+  const voidTags = new Set([
+    'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr',
+  ])
+  const raw = String(html || '').trim()
+  if (raw === '') {
+    return ''
+  }
+
+  const tokens = raw
+    .replace(/>\s+</g, '><')
+    .split(/(<[^>]+>)/g)
+    .filter((part) => part !== '')
+  let depth = 0
+  const lines = []
+
+  tokens.forEach((token) => {
+    if (token.startsWith('</')) {
+      depth = Math.max(0, depth - 1)
+      lines.push(`${'  '.repeat(depth)}${token}`)
+      return
+    }
+
+    if (token.startsWith('<') && !token.startsWith('<!')) {
+      const name = (token.match(/^<\/?([a-zA-Z0-9-]+)/) || [])[1]?.toLowerCase() || ''
+      const selfClosing = voidTags.has(name) || /\/\s*>$/.test(token)
+      lines.push(`${'  '.repeat(depth)}${token}`)
+      if (!selfClosing) {
+        depth += 1
+      }
+      return
+    }
+
+    const text = token.trim()
+    if (text !== '') {
+      lines.push(`${'  '.repeat(depth)}${text}`)
+    }
+  })
+
+  return lines.join('\n')
 }
 
 function syncStyleControls(root, editor) {
@@ -410,14 +702,14 @@ function mountField(root) {
         lineHeight: false,
       }),
       Highlight,
-      Image.configure({
+      ResizableImage.configure({
         allowBase64: false,
         HTMLAttributes: {
           class: 'tiptap-image',
         },
       }),
       TextAlign.configure({
-        types: ['heading', 'paragraph'],
+        types: ['heading', 'paragraph', 'image'],
       }),
       TableKit.configure({
         table: {
@@ -464,6 +756,44 @@ function mountField(root) {
     }
   }
 
+  const source = document.createElement('textarea')
+  source.className = 'tiptap-source'
+  source.hidden = true
+  source.spellcheck = false
+  source.setAttribute('aria-label', 'HTML source')
+  surface.insertAdjacentElement('afterend', source)
+
+  let sourceMode = false
+
+  const applySourceToEditor = () => {
+    const html = source.value.trim() === '' ? '<p></p>' : source.value
+    editor.commands.setContent(html, { emitUpdate: true })
+    input.value = editor.getHTML()
+  }
+
+  const setSourceMode = (on) => {
+    if (on === sourceMode) {
+      return
+    }
+    sourceMode = on
+    root.classList.toggle('is-source-mode', on)
+    source.hidden = !on
+
+    if (on) {
+      const compact = editor.getHTML()
+      source.value = formatHtml(compact)
+      input.value = compact
+      editor.setEditable(false)
+      source.focus()
+    } else {
+      applySourceToEditor()
+      editor.setEditable(true)
+      editor.commands.focus()
+    }
+    syncPlaceholder()
+    syncActive()
+  }
+
   const syncActive = () => {
     root.querySelectorAll('.tiptap-btn[data-command]').forEach((btn) => {
       if (!(btn instanceof HTMLElement)) {
@@ -473,16 +803,40 @@ function mountField(root) {
       if (!command) {
         return
       }
-      btn.classList.toggle('is-active', isCommandActive(editor, command, btn.dataset))
+      btn.classList.toggle('is-active', isCommandActive(editor, command, btn.dataset, root))
     })
-    syncStyleControls(root, editor)
+    if (!sourceMode) {
+      syncStyleControls(root, editor)
+    }
+  }
+
+  source.addEventListener('input', () => {
+    if (sourceMode) {
+      input.value = source.value
+    }
+  })
+
+  const form = root.closest('form')
+  if (form instanceof HTMLFormElement) {
+    form.addEventListener('submit', () => {
+      if (sourceMode) {
+        applySourceToEditor()
+      }
+    })
   }
 
   editor.on('transaction', () => {
+    if (sourceMode) {
+      return
+    }
     syncPlaceholder()
     syncActive()
   })
-  editor.on('selectionUpdate', syncActive)
+  editor.on('selectionUpdate', () => {
+    if (!sourceMode) {
+      syncActive()
+    }
+  })
   syncPlaceholder()
   syncActive()
 
@@ -494,6 +848,13 @@ function mountField(root) {
       event.preventDefault()
       const command = btn instanceof HTMLElement ? btn.dataset.command : null
       if (!command) {
+        return
+      }
+      if (command === 'toggleSource') {
+        setSourceMode(!sourceMode)
+        return
+      }
+      if (sourceMode) {
         return
       }
       runCommand(editor, command, btn.dataset, root)

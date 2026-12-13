@@ -10,6 +10,7 @@ No TipTap Cloud / Pro — open-source editor only.
 - Toolbar follows AdminLTE / Bootstrap `data-bs-theme` (light/dark)
 - Canvas is isolated from the admin theme — load your **frontend content CSS** so WYSIWYG matches the site
 - HTML synced into a hidden `<textarea>` for classic form POST
+- Toolbar **HTML source** toggle (raw HTML ↔ visual; schema strips unknown tags on return)
 - Twig filter/function `tiptap_html` + `ContentConverter` for sanitize / HTML / JSON
 
 ### Bundled extensions
@@ -18,7 +19,7 @@ No TipTap Cloud / Pro — open-source editor only.
 |------|------------|
 | Base | **StarterKit** (bold, italic, strike, link, underline, headings, lists, blockquote, HR, undo/redo) — default code block **disabled** |
 | Text style | **TextStyleKit**: color, font family, font size |
-| Marks / media | **Highlight**, **Image** (URL), **TextAlign** |
+| Marks / media | **Highlight**, **Image** (URL, corner resize with aspect lock), **TextAlign** |
 | Code | **CodeBlockLowlight** + `lowlight` (common languages; language select in toolbar) |
 | Tables | **TableKit** (resizable): insert / add-delete row-column / delete table |
 

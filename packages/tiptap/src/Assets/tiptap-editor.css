@@ -39,6 +39,38 @@
   border-color: var(--tiptap-invalid);
 }
 
+.tiptap-field.is-source-mode .tiptap-btn:not([data-command="toggleSource"]),
+.tiptap-field.is-source-mode .tiptap-select,
+.tiptap-field.is-source-mode .tiptap-control {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.tiptap-source {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: min(50vh, 28rem);
+  margin: 0;
+  border: 0;
+  padding: 0.85rem 1rem;
+  resize: vertical;
+  background: transparent;
+  color: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  tab-size: 2;
+}
+
+.tiptap-source:focus {
+  outline: none;
+}
+
+.tiptap-field.is-source-mode [data-tiptap-surface] {
+  display: none !important;
+}
+
 .tiptap-toolbar {
   display: flex;
   flex-direction: column;
@@ -208,6 +240,65 @@
 
 .tiptap-canvas .ProseMirror.resize-cursor {
   cursor: col-resize;
+}
+
+/* Image resize handles (custom node view — TipTap built-in leaves stuck listeners) */
+.tiptap-canvas .ProseMirror [data-resize-container][data-node="image"] {
+  max-width: 100%;
+}
+
+.tiptap-canvas .ProseMirror [data-resize-container][data-align="center"] {
+  text-align: center;
+}
+
+.tiptap-canvas .ProseMirror [data-resize-container][data-align="right"] {
+  text-align: right;
+}
+
+.tiptap-canvas .ProseMirror [data-resize-wrapper] {
+  max-width: 100%;
+  line-height: 0;
+}
+
+.tiptap-canvas .ProseMirror [data-resize-wrapper] > img.tiptap-image {
+  display: block;
+  max-width: 100%;
+}
+
+.tiptap-canvas .ProseMirror [data-resize-handle] {
+  width: 0.625rem;
+  height: 0.625rem;
+  background: #0d6efd;
+  border: 1px solid #fff;
+  border-radius: 0.125rem;
+  box-shadow: 0 0 0 1px rgba(13, 110, 253, 0.35);
+  z-index: 3;
+  box-sizing: border-box;
+}
+
+.tiptap-canvas .ProseMirror [data-resize-handle="top-left"] {
+  cursor: nwse-resize;
+  transform: translate(-50%, -50%);
+}
+
+.tiptap-canvas .ProseMirror [data-resize-handle="top-right"] {
+  cursor: nesw-resize;
+  transform: translate(50%, -50%);
+}
+
+.tiptap-canvas .ProseMirror [data-resize-handle="bottom-left"] {
+  cursor: nesw-resize;
+  transform: translate(-50%, 50%);
+}
+
+.tiptap-canvas .ProseMirror [data-resize-handle="bottom-right"] {
+  cursor: nwse-resize;
+  transform: translate(50%, 50%);
+}
+
+.tiptap-canvas .ProseMirror [data-resize-container][data-resize-state="true"] [data-resize-wrapper] {
+  outline: 1px solid #0d6efd;
+  outline-offset: 1px;
 }
 
 .tiptap-canvas .ProseMirror th,
