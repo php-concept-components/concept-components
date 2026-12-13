@@ -10,7 +10,6 @@ use Psr\Http\Message\ResponseInterface as PsrResponseInterface;
 use Psr\Http\Message\ServerRequestInterface as PsrServerRequestInterface;
 use Symfony\Bridge\PsrHttpMessage\Factory\HttpFoundationFactory;
 use Symfony\Bridge\PsrHttpMessage\Factory\PsrHttpFactory;
-use Symfony\Component\HttpFoundation\Exception\JsonException;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Throwable;
@@ -51,10 +50,7 @@ final class PsrSymfonyBridge
 
     public function toPsrResponse(SymfonyResponse $response): PsrResponseInterface
     {
-        $psrResponse = $this->toPsr->createResponse($response);
-        assert($psrResponse instanceof PsrResponseInterface);
-
-        return $psrResponse;
+        return $this->toPsr->createResponse($response);
     }
 
     private function hydrateJsonScalarsIntoRequestBag(SymfonyRequest $request): void
@@ -66,12 +62,12 @@ final class PsrSymfonyBridge
 
         try {
             $payload = $request->getPayload()->all();
-        } catch (JsonException|Throwable) {
+        } catch (Throwable) {
             return;
         }
 
         foreach ($payload as $key => $value) {
-            if (!is_string($key) || is_array($value)) {
+            if (!is_scalar($value) && $value !== null) {
                 continue;
             }
             if ($request->query->has($key) || $request->request->has($key)) {

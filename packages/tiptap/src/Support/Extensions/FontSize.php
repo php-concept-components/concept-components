@@ -10,36 +10,39 @@ use Tiptap\Utils\InlineStyle;
  */
 final class FontSize extends Extension
 {
+    /** @var string */
     public static $name = 'fontSize';
 
-    public function addOptions()
+    /**
+     * @return array{types: list<string>}
+     */
+    public function addOptions(): array
     {
         return [
             'types' => ['textStyle'],
         ];
     }
 
-    public function addGlobalAttributes()
+    /**
+     * @return list<array{types: list<string>, attributes: array<string, mixed>}>
+     */
+    public function addGlobalAttributes(): array
     {
+        $options = $this->addOptions();
+
         return [
             [
-                'types' => $this->options['types'],
+                'types' => $options['types'],
                 'attributes' => [
                     'fontSize' => [
                         'default' => null,
-                        'parseHTML' => function ($DOMNode) {
-                            $attribute = InlineStyle::getAttribute($DOMNode, 'font-size');
-
-                            if ($attribute === null) {
-                                return null;
-                            }
-
-                            return $attribute;
+                        'parseHTML' => static function ($DOMNode): ?string {
+                            return InlineStyle::getAttribute($DOMNode, 'font-size');
                         },
-                        'renderHTML' => function ($attributes) {
+                        'renderHTML' => static function (object $attributes): ?array {
                             $fontSize = $attributes->fontSize ?? null;
 
-                            if (! InlineStyle::isValidCSSStyleValue($fontSize)) {
+                            if (!is_string($fontSize) || !InlineStyle::isValidCSSStyleValue($fontSize)) {
                                 return null;
                             }
 
