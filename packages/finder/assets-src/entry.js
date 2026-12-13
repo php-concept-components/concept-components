@@ -48,14 +48,64 @@ function buildI18n(assetBase, locale, localesCsv) {
   return i18n
 }
 
-function createDriver({ apiBase, csrf }) {
-  return new RemoteDriver({
+function parseMimeCsv(csv) {
+  return String(csv || '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean)
+}
+
+/** Convert policy rules (`image/`, `application/pdf`) to Uppy `allowedFileTypes`. */
+function toUppyAllowedFileTypes(mimeRules) {
+  return [...new Set(
+    mimeRules.map((rule) => {
+      if (rule.endsWith('/')) {
+        return `${rule.slice(0, -1)}/*`
+      }
+      return rule
+    }),
+  )]
+}
+
+function createDriver({ apiBase, csrf, allowedFileTypes = [] }) {
+  const driver = new RemoteDriver({
     baseURL: apiBase || '/admin/files/api',
     headers: {
       'X-CSRF-TOKEN': csrf || '',
     },
     url: URLS,
   })
+
+  if (allowedFileTypes.length === 0 || typeof driver.configureUploader !== 'function') {
+    return driver
+  }
+
+  const baseConfigure = driver.configureUploader.bind(driver)
+  driver.configureUploader = (uppy, ctx) => {
+    baseConfigure(uppy, ctx)
+    const current = uppy.opts?.restrictions || {}
+    uppy.setOptions({
+      restrictions: {
+        ...current,
+        allowedFileTypes,
+      },
+    })
+  }
+
+  return driver
+}
+
+function finderUploadConfig(source = {}) {
+  const maxRaw = source.maxUploadBytes ?? source.max_upload_bytes
+  const maxUploadBytes = Number(maxRaw)
+  const mimeRules = Array.isArray(source.allowedMimes)
+    ? source.allowedMimes
+    : parseMimeCsv(source.allowedMimesCsv || source.allowed_mimes || '')
+
+  return {
+    maxFileSize: Number.isFinite(maxUploadBytes) && maxUploadBytes > 0 ? maxUploadBytes : null,
+    allowedFileTypes: toUppyAllowedFileTypes(mimeRules),
+  }
 }
 
 /** VueFinder persists theme in localStorage; config.theme overwrites it on every mount if we always pass the PHP default. */
@@ -153,11 +203,19 @@ export function pick(options = {}) {
     selectionMode = 'single',
     selectionFilterType = 'files',
     selectionFilterMimeIncludes = [],
+    maxUploadBytes,
+    allowedMimes,
+    allowedMimesCsv,
   } = options
 
   const theme = resolveTheme(themePreferred, FINDER_UI_ID)
   const i18n = buildI18n(assetBase, locale, locales)
-  const driver = createDriver({ apiBase, csrf })
+  const upload = finderUploadConfig({ maxUploadBytes, allowedMimes, allowedMimesCsv })
+  const driver = createDriver({
+    apiBase,
+    csrf,
+    allowedFileTypes: upload.allowedFileTypes,
+  })
 
   return new Promise((resolve) => {
     let settled = false
@@ -245,6 +303,7 @@ export function pick(options = {}) {
             initialPath,
             persist: false,
             theme,
+            maxFileSize: upload.maxFileSize,
           },
           onSelect: (items) => {
             const files = (items || []).filter((item) => item && item.type !== 'dir')
@@ -280,9 +339,14 @@ function mountFinder(el) {
   const assetBase = el.dataset.assetBase || '/components/finder'
   const locale = el.dataset.locale || 'en'
   const i18n = buildI18n(assetBase, locale, el.dataset.locales || '')
+  const upload = finderUploadConfig({
+    maxUploadBytes: el.dataset.maxUploadBytes,
+    allowedMimesCsv: el.dataset.allowedMimes || '',
+  })
   const driver = createDriver({
     apiBase: el.dataset.apiBase || '/admin/files/api',
     csrf: el.dataset.csrf || '',
+    allowedFileTypes: upload.allowedFileTypes,
   })
   const initialPath = el.dataset.initialPath || 'local://'
   const finderId = el.dataset.finderId || FINDER_UI_ID
@@ -298,6 +362,7 @@ function mountFinder(el) {
           initialPath,
           persist: false,
           theme,
+          maxFileSize: upload.maxFileSize,
         },
         onError: (error) => {
           console.error('[finder]', error)

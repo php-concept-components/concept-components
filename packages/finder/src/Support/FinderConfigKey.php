@@ -10,4 +10,11 @@ final class FinderConfigKey
     public const string THEME = 'finder.theme';
     public const string PUBLIC_LINKS = 'finder.public_links';
     public const string PUBLIC_EXCLUSIONS = 'finder.public_exclusions';
+    /** Max upload / save payload in bytes (0 = unlimited). */
+    public const string MAX_UPLOAD_BYTES = 'finder.max_upload_bytes';
+    /**
+     * Allow-list of MIME types / prefixes (`image/`, `application/pdf`).
+     * Empty list = any MIME allowed.
+     */
+    public const string ALLOWED_MIMES = 'finder.allowed_mimes';
 }

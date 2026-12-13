@@ -16,5 +16,16 @@ return [
         'public_exclusions' => [
             'private://',
         ],
+        // Upload / save policy (also applied in the VueFinder UI when possible).
+        'max_upload_bytes' => 10485760, // 10 MiB
+        'allowed_mimes' => [
+            'image/',
+            'audio/',
+            'video/',
+            'application/pdf',
+            'text/plain',
+            'text/csv',
+            'application/zip',
+        ],
     ],
 ];

@@ -3,10 +3,14 @@
 namespace Concept\Components\Finder\Http;
 
 use Concept\Components\Finder\Support\PsrSymfonyBridge;
+use Concept\Components\Finder\Support\UploadPolicy;
+use InvalidArgumentException;
 use Laminas\Diactoros\Response\JsonResponse;
 use Ozdemir\VueFinder\Actions\VueFinderActionFactory;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Throwable;
 
 /** VueFinder REST API — one method per action name used by RemoteDriver. */
@@ -15,6 +19,7 @@ final class FinderApiController
     public function __construct(
         private readonly VueFinderActionFactory $actions,
         private readonly PsrSymfonyBridge $bridge,
+        private readonly UploadPolicy $uploadPolicy,
     ) {}
 
     public function index(ServerRequestInterface $request): ResponseInterface
@@ -39,7 +44,13 @@ final class FinderApiController
 
     public function upload(ServerRequestInterface $request): ResponseInterface
     {
-        return $this->run($request, 'upload');
+        return $this->run($request, 'upload', function (SymfonyRequest $symfonyRequest): void {
+            $file = $symfonyRequest->files->get('file');
+            if (!$file instanceof UploadedFile) {
+                throw new InvalidArgumentException('No file uploaded.');
+            }
+            $this->uploadPolicy->assertUploadedFile($file);
+        });
     }
 
     public function delete(ServerRequestInterface $request): ResponseInterface
@@ -84,13 +95,29 @@ final class FinderApiController
 
     public function save(ServerRequestInterface $request): ResponseInterface
     {
-        return $this->run($request, 'save');
+        return $this->run($request, 'save', function (SymfonyRequest $symfonyRequest): void {
+            $content = $symfonyRequest->getPayload()->get('content');
+            if (!is_string($content)) {
+                throw new InvalidArgumentException('No content to save.');
+            }
+            $path = $symfonyRequest->get('path');
+            $this->uploadPolicy->assertBinaryContent(
+                $content,
+                is_string($path) ? $path : null,
+            );
+        });
     }
 
-    private function run(ServerRequestInterface $request, string $action): ResponseInterface
+    /**
+     * @param (callable(SymfonyRequest): void)|null $before
+     */
+    private function run(ServerRequestInterface $request, string $action, ?callable $before = null): ResponseInterface
     {
         try {
             $symfonyRequest = $this->bridge->toSymfonyRequest($request);
+            if ($before !== null) {
+                $before($symfonyRequest);
+            }
             $symfonyResponse = $this->actions
                 ->setRequest($symfonyRequest)
                 ->create($action)

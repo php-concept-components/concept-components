@@ -5,6 +5,7 @@ namespace Concept\Components\Finder\Providers;
 use Concept\Components\Finder\Http\FinderApiController;
 use Concept\Components\Finder\Support\FinderConfigKey;
 use Concept\Components\Finder\Support\PsrSymfonyBridge;
+use Concept\Components\Finder\Support\UploadPolicy;
 use Concept\Core\Container\ContainerDependency;
 use Concept\Extensions\Config\Contracts\ConfigInterface;
 use Concept\Extensions\FilesystemFlysystem\FilesystemRegistry;
@@ -22,6 +23,7 @@ final class FinderServiceProvider extends AbstractServiceProvider
             VueFinderActionFactory::class,
             FinderApiController::class,
             PsrSymfonyBridge::class,
+            UploadPolicy::class,
         ], true);
     }
 
@@ -30,6 +32,20 @@ final class FinderServiceProvider extends AbstractServiceProvider
         $container = $this->getContainer();
 
         $container->add(PsrSymfonyBridge::class)->setShared(true);
+
+        $container->add(UploadPolicy::class, static function () use ($container): UploadPolicy {
+            $config = ContainerDependency::get($container, ConfigInterface::class);
+            /** @var list<string> $mimes */
+            $mimes = array_values(array_filter(
+                $config->getStringList(FinderConfigKey::ALLOWED_MIMES, []),
+                static fn (string $rule): bool => $rule !== '',
+            ));
+
+            return new UploadPolicy(
+                $config->getInt(FinderConfigKey::MAX_UPLOAD_BYTES, 10_485_760),
+                $mimes,
+            );
+        })->setShared(true);
 
         $container->add(VueFinderCore::class, static function () use ($container): VueFinderCore {
             $filesystems = ContainerDependency::get($container, FilesystemRegistry::class);
@@ -54,6 +70,7 @@ final class FinderServiceProvider extends AbstractServiceProvider
             return new FinderApiController(
                 ContainerDependency::get($container, VueFinderActionFactory::class),
                 ContainerDependency::get($container, PsrSymfonyBridge::class),
+                ContainerDependency::get($container, UploadPolicy::class),
             );
         })->setShared(true);
     }

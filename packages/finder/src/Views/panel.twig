@@ -1,9 +1,12 @@
-{# VueFinder mount. Pass api_base, csrf_token, initial_path, asset_base, locale, locales, theme. #}
+{# VueFinder mount. Pass api_base, csrf_token, initial_path, asset_base, locale, locales, theme,
+   max_upload_bytes, allowed_mimes (list). #}
 {% set assets = asset_base|default('/components/finder') %}
 {% set path = initial_path|default('local://') %}
 {% set ui_locale = locale|default('en') %}
 {% set extra_locales = locales|default([]) %}
 {% set ui_theme = theme|default('silver') %}
+{% set upload_max = max_upload_bytes|default(10485760) %}
+{% set mime_rules = allowed_mimes|default([]) %}
 
 <link rel="stylesheet" href="{{ assets }}/finder.css">
 
@@ -17,5 +20,7 @@
   data-locale="{{ ui_locale }}"
   data-locales="{{ extra_locales|join(',') }}"
   data-theme="{{ ui_theme }}"
+  data-max-upload-bytes="{{ upload_max }}"
+  data-allowed-mimes="{{ mime_rules|join(',') }}"
   style="min-height: 32rem; height: calc(100vh - 14rem);"
 ></div>
