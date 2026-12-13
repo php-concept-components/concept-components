@@ -19,7 +19,7 @@ No TipTap Cloud / Pro — open-source editor only.
 |------|------------|
 | Base | **StarterKit** (bold, italic, strike, link, underline, headings, lists, blockquote, HR, undo/redo) — default code block **disabled** |
 | Text style | **TextStyleKit**: color, font family, font size |
-| Marks / media | **Highlight**, **Image** (URL, corner resize with aspect lock), **TextAlign** |
+| Marks / media | **Highlight**, **Image** (URL, corner resize, alt/title dialog, aspect lock), **TextAlign** |
 | Code | **CodeBlockLowlight** + `lowlight` (common languages; language select in toolbar) |
 | Tables | **TableKit** (resizable): insert / add-delete row-column / delete table |
 
@@ -110,7 +110,7 @@ Minimal:
 | `finder_initial_path` | no | Default `media://` |
 | `finder_mime` | no | MIME prefixes for Insert image, default `image/` |
 
-With `finder_api`: **Link** opens a dialog (external URL or **From files** → any public file); **Insert image** still picks images only. Without Finder, Link/Image fall back to `prompt`.
+With `finder_api`: **Link** opens a dialog (external URL or **From files** → any public file); **Insert image** picks images then asks for **alt/title**. Edit via toolbar or double-click. Without Finder, Link/Image fall back to `prompt`.
 
 Load Finder assets automatically when `finder_api` is set (script order: finder → tiptap).
 

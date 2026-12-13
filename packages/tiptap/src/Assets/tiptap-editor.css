@@ -121,6 +121,11 @@
   justify-content: center;
 }
 
+.tiptap-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .tiptap-icon {
   width: 1rem;
   height: 1rem;

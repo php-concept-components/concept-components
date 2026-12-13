@@ -15,13 +15,16 @@ const IMAGE_RESIZE_HANDLES = ['top-left', 'top-right', 'bottom-left', 'bottom-ri
 const IMAGE_RESIZE_MIN = 48
 
 /**
- * TipTap's built-in Image.resize (ResizableNodeView) can leave document-level
- * mouse/touch listeners attached when drag conflicts with node dragging —
- * after that the page stops receiving clicks. Custom node view: no node drag,
- * try/finally cleanup, touchend, and abort when buttons===0.
+ * Custom image node view (TipTap Image.resize / ResizableNodeView is avoided).
+ *
+ * ProseMirror quirk: for nodes with `draggable: false`, selectNode() still sets
+ * `draggable="true"` on the DOM so the selected node can be HTML5-dragged —
+ * that drag leaves the page unable to receive clicks. We override selectNode
+ * and block dragstart; resize uses pointer capture (no stuck document listeners).
  */
 const ResizableImage = Image.extend({
   draggable: false,
+  selectable: true,
 
   addNodeView() {
     return ({ node, editor, getPos, HTMLAttributes }) => {
@@ -60,9 +63,16 @@ const ResizableImage = Image.extend({
       container.dataset.resizeContainer = ''
       container.dataset.node = 'image'
       container.dataset.resizeState = 'false'
+      container.draggable = false
       container.style.display = 'block'
       container.style.maxWidth = '100%'
       container.appendChild(wrapper)
+
+      const clearNativeDrag = () => {
+        container.draggable = false
+        container.removeAttribute('draggable')
+        img.draggable = false
+      }
 
       const applySize = (width, height) => {
         img.style.width = `${width}px`
@@ -94,6 +104,8 @@ const ResizableImage = Image.extend({
       let startW = 0
       let startH = 0
       let aspect = 1
+      let activePointerId = null
+      let activePointerTarget = null
 
       const stopResize = (commit) => {
         if (!resizing) {
@@ -102,23 +114,49 @@ const ResizableImage = Image.extend({
         resizing = false
         activeHandle = null
         container.dataset.resizeState = 'false'
-        document.removeEventListener('mousemove', onMouseMove)
-        document.removeEventListener('mouseup', onMouseUp)
-        document.removeEventListener('touchmove', onTouchMove)
-        document.removeEventListener('touchend', onTouchEnd)
-        document.removeEventListener('touchcancel', onTouchEnd)
 
-        if (!commit) {
+        if (activePointerTarget && activePointerId != null) {
+          try {
+            if (activePointerTarget.hasPointerCapture(activePointerId)) {
+              activePointerTarget.releasePointerCapture(activePointerId)
+            }
+          } catch {
+            // ignore — capture may already be released
+          }
+        }
+        activePointerId = null
+        activePointerTarget = null
+
+        if (!commit || !editor.isEditable) {
           return
         }
 
         const width = Math.round(img.getBoundingClientRect().width)
         const height = Math.round(img.getBoundingClientRect().height)
         const pos = typeof getPos === 'function' ? getPos() : undefined
-        if (pos === undefined || !editor.isEditable) {
+        if (typeof pos !== 'number') {
           return
         }
-        editor.chain().setNodeSelection(pos).updateAttributes('image', { width, height }).run()
+
+        // Patch this node by position — do not rely on selection / setNodeSelection
+        // (selection would force PM draggable=true and broke page clicks).
+        editor
+          .chain()
+          .command(({ tr, state, dispatch }) => {
+            const current = state.doc.nodeAt(pos)
+            if (!current || current.type.name !== 'image') {
+              return false
+            }
+            if (dispatch) {
+              tr.setNodeMarkup(pos, undefined, {
+                ...current.attrs,
+                width,
+                height,
+              })
+            }
+            return true
+          })
+          .run()
       }
 
       const resizeTo = (clientX, clientY) => {
@@ -126,7 +164,6 @@ const ResizableImage = Image.extend({
           return
         }
         const dx = clientX - startX
-        const dy = clientY - startY
         let width = startW
         if (activeHandle.includes('right')) {
           width = startW + dx
@@ -138,60 +175,61 @@ const ResizableImage = Image.extend({
         applySize(width, height)
       }
 
-      const onMouseMove = (event) => {
+      const onPointerMove = (event) => {
+        if (!resizing || event.pointerId !== activePointerId) {
+          return
+        }
         if (event.buttons === 0) {
           stopResize(true)
           return
         }
+        event.preventDefault()
         resizeTo(event.clientX, event.clientY)
       }
 
-      const onMouseUp = () => stopResize(true)
-
-      const onTouchMove = (event) => {
-        const touch = event.touches[0]
-        if (!touch) {
+      const onPointerUp = (event) => {
+        if (event.pointerId !== activePointerId) {
           return
         }
-        event.preventDefault()
-        resizeTo(touch.clientX, touch.clientY)
+        stopResize(true)
       }
 
-      const onTouchEnd = () => stopResize(true)
-
       const startResize = (event, direction) => {
-        if (!editor.isEditable) {
+        if (!editor.isEditable || event.button != null && event.button !== 0) {
           return
         }
         event.preventDefault()
         event.stopPropagation()
 
-        const point = 'touches' in event ? event.touches[0] : event
-        if (!point) {
-          return
-        }
-
         stopResize(false)
         resizing = true
         activeHandle = direction
-        startX = point.clientX
-        startY = point.clientY
+        activePointerId = event.pointerId
+        activePointerTarget = event.currentTarget instanceof HTMLElement
+          ? event.currentTarget
+          : null
+        startX = event.clientX
+        startY = event.clientY
         startW = img.getBoundingClientRect().width || img.naturalWidth || IMAGE_RESIZE_MIN
         startH = img.getBoundingClientRect().height || img.naturalHeight || IMAGE_RESIZE_MIN
         aspect = startH > 0 ? startW / startH : 1
         container.dataset.resizeState = 'true'
+        clearNativeDrag()
 
-        document.addEventListener('mousemove', onMouseMove)
-        document.addEventListener('mouseup', onMouseUp)
-        document.addEventListener('touchmove', onTouchMove, { passive: false })
-        document.addEventListener('touchend', onTouchEnd)
-        document.addEventListener('touchcancel', onTouchEnd)
+        if (activePointerTarget && activePointerId != null) {
+          try {
+            activePointerTarget.setPointerCapture(activePointerId)
+          } catch {
+            // fall through — move/up still fire on the handle while captured when possible
+          }
+        }
       }
 
       IMAGE_RESIZE_HANDLES.forEach((direction) => {
         const handle = document.createElement('div')
         handle.dataset.resizeHandle = direction
         handle.style.position = 'absolute'
+        handle.style.touchAction = 'none'
         if (direction.includes('top')) {
           handle.style.top = '0'
         }
@@ -204,13 +242,31 @@ const ResizableImage = Image.extend({
         if (direction.includes('right')) {
           handle.style.right = '0'
         }
-        handle.addEventListener('mousedown', (event) => startResize(event, direction))
-        handle.addEventListener('touchstart', (event) => startResize(event, direction), { passive: false })
+        handle.addEventListener('pointerdown', (event) => startResize(event, direction))
+        handle.addEventListener('pointermove', onPointerMove)
+        handle.addEventListener('pointerup', onPointerUp)
+        handle.addEventListener('pointercancel', onPointerUp)
         wrapper.appendChild(handle)
+      })
+
+      // Belt-and-suspenders: never allow native HTML5 drag from this node.
+      container.addEventListener('dragstart', (event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        clearNativeDrag()
       })
 
       return {
         dom: container,
+        // Override PM default: selected non-draggable nodes get draggable=true.
+        selectNode: () => {
+          container.classList.add('ProseMirror-selectednode')
+          clearNativeDrag()
+        },
+        deselectNode: () => {
+          container.classList.remove('ProseMirror-selectednode')
+          clearNativeDrag()
+        },
         update: (updated) => {
           if (updated.type.name !== 'image') {
             return false
@@ -228,11 +284,16 @@ const ResizableImage = Image.extend({
             img.style.height = `${updated.attrs.height}px`
           }
           applyAlign(updated.attrs.textAlign)
+          clearNativeDrag()
           return true
         },
         destroy: () => stopResize(false),
         ignoreMutation: () => true,
         stopEvent: (event) => {
+          if (event.type.startsWith('drag') || event.type === 'drop') {
+            event.preventDefault()
+            return true
+          }
           const target = event.target
           return target instanceof HTMLElement && target.dataset.resizeHandle != null
         },
@@ -258,6 +319,8 @@ function finderOptionsFromRoot(root, overrides = {}) {
     .map((value) => value.trim())
     .filter(Boolean)
 
+  const maxUploadBytes = Number(root.dataset.finderMaxUploadBytes || 0)
+
   return {
     apiBase: root.dataset.finderApi,
     assetBase: root.dataset.finderAssetBase || '/components/finder',
@@ -270,6 +333,8 @@ function finderOptionsFromRoot(root, overrides = {}) {
     selectionFilterType: 'files',
     selectionFilterMimeIncludes: mime,
     title: overrides.title || root.dataset.finderTitle || 'Select image',
+    maxUploadBytes: Number.isFinite(maxUploadBytes) && maxUploadBytes > 0 ? maxUploadBytes : undefined,
+    allowedMimesCsv: root.dataset.finderAllowedMimes || '',
   }
 }
 
@@ -409,6 +474,108 @@ function askLinkAttrs(previous, root) {
   })
 }
 
+/**
+ * @returns {Promise<{alt: string, title: string}|null>}
+ *   null = cancel
+ */
+function askImageAttrs(previous = {}) {
+  return new Promise((resolve) => {
+    let settled = false
+    const overlay = document.createElement('div')
+    overlay.className = 'tiptap-link-overlay'
+    overlay.innerHTML = `
+      <div class="tiptap-link-dialog card shadow border-0" role="dialog" aria-modal="true" aria-label="Image">
+        <div class="card-body">
+          <h2 class="h6 mb-3">Image</h2>
+          <div class="mb-3">
+            <label class="form-label" for="tiptap-image-alt">Alt text</label>
+            <input id="tiptap-image-alt" class="form-control" type="text" autocomplete="off" placeholder="Describe the image">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="tiptap-image-title">Title</label>
+            <input id="tiptap-image-title" class="form-control" type="text" autocomplete="off" placeholder="Optional tooltip">
+          </div>
+          <div class="d-flex flex-wrap gap-2 justify-content-end">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-image-cancel>Cancel</button>
+            <button type="button" class="btn btn-primary btn-sm" data-image-apply>Apply</button>
+          </div>
+        </div>
+      </div>
+    `
+    const altInput = overlay.querySelector('#tiptap-image-alt')
+    const titleInput = overlay.querySelector('#tiptap-image-title')
+    altInput.value = previous.alt || ''
+    titleInput.value = previous.title || ''
+    document.body.appendChild(overlay)
+    altInput.focus()
+    altInput.select()
+
+    const finish = (value) => {
+      if (settled) {
+        return
+      }
+      settled = true
+      document.removeEventListener('keydown', onKey)
+      overlay.remove()
+      resolve(value)
+    }
+
+    const apply = () => finish({
+      alt: altInput.value.trim(),
+      title: titleInput.value.trim(),
+    })
+
+    const onKey = (event) => {
+      if (event.key === 'Escape') {
+        finish(null)
+      }
+      if (event.key === 'Enter' && (event.target === altInput || event.target === titleInput)) {
+        event.preventDefault()
+        apply()
+      }
+    }
+
+    overlay.addEventListener('click', (event) => {
+      if (event.target === overlay) {
+        finish(null)
+      }
+    })
+    overlay.querySelector('[data-image-cancel]').addEventListener('click', () => finish(null))
+    overlay.querySelector('[data-image-apply]').addEventListener('click', apply)
+    document.addEventListener('keydown', onKey)
+  })
+}
+
+function patchImageAttrs(editor, pos, patch) {
+  if (typeof pos !== 'number') {
+    return false
+  }
+  return editor
+    .chain()
+    .command(({ tr, state, dispatch }) => {
+      const current = state.doc.nodeAt(pos)
+      if (!current || current.type.name !== 'image') {
+        return false
+      }
+      if (dispatch) {
+        tr.setNodeMarkup(pos, undefined, {
+          ...current.attrs,
+          ...patch,
+        })
+      }
+      return true
+    })
+    .run()
+}
+
+function imagePosFromSelection(editor) {
+  const { selection } = editor.state
+  if (selection.node?.type?.name === 'image') {
+    return selection.from
+  }
+  return null
+}
+
 function runCommand(editor, command, dataset, root) {
   const chain = editor.chain().focus()
 
@@ -494,23 +661,51 @@ function runCommand(editor, command, dataset, root) {
       return chain.updateAttributes('codeBlock', { language }).run()
     }
     case 'insertImage': {
+      const insertWithMeta = (src) => {
+        if (!src) {
+          return
+        }
+        askImageAttrs({}).then((meta) => {
+          if (meta === null) {
+            return
+          }
+          editor.chain().focus().setImage({
+            src,
+            alt: meta.alt || null,
+            title: meta.title || null,
+          }).run()
+        })
+      }
       if (finderEnabled(root)) {
         pickWithFinder(root, {
           mime: root.dataset.finderMime || 'image/',
           title: root.dataset.finderTitle || 'Select image',
-        }).then((src) => {
-          if (!src) {
-            return
-          }
-          editor.chain().focus().setImage({ src }).run()
-        })
+        }).then(insertWithMeta)
         return true
       }
       const src = window.prompt('Image URL')
-      if (!src) {
+      insertWithMeta(src)
+      return Boolean(src)
+    }
+    case 'editImage': {
+      const pos = imagePosFromSelection(editor)
+      if (pos === null) {
         return false
       }
-      return chain.setImage({ src }).run()
+      const attrs = editor.getAttributes('image')
+      askImageAttrs({
+        alt: attrs.alt || '',
+        title: attrs.title || '',
+      }).then((meta) => {
+        if (meta === null) {
+          return
+        }
+        patchImageAttrs(editor, pos, {
+          alt: meta.alt || null,
+          title: meta.title || null,
+        })
+      })
+      return true
     }
     case 'insertTable':
       return chain.insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()
@@ -571,6 +766,8 @@ function isCommandActive(editor, command, dataset, root = null) {
     case 'setColor':
       return Boolean(editor.getAttributes('textStyle').color)
     case 'insertImage':
+      return false
+    case 'editImage':
       return editor.isActive('image')
     case 'insertTable':
     case 'addColumnAfter':
@@ -726,6 +923,25 @@ function mountField(root) {
         class: ['tiptap-prose', proseClass].filter(Boolean).join(' '),
         'aria-label': placeholder,
       },
+      handleDoubleClickOn: (_view, _pos, node, nodePos, event) => {
+        if (node.type.name !== 'image') {
+          return false
+        }
+        event.preventDefault()
+        askImageAttrs({
+          alt: node.attrs.alt || '',
+          title: node.attrs.title || '',
+        }).then((meta) => {
+          if (meta === null) {
+            return
+          }
+          patchImageAttrs(editor, nodePos, {
+            alt: meta.alt || null,
+            title: meta.title || null,
+          })
+        })
+        return true
+      },
     },
     onUpdate: ({ editor: current }) => {
       input.value = current.getHTML()
@@ -804,6 +1020,9 @@ function mountField(root) {
         return
       }
       btn.classList.toggle('is-active', isCommandActive(editor, command, btn.dataset, root))
+      if (command === 'editImage') {
+        btn.disabled = !editor.isActive('image')
+      }
     })
     if (!sourceMode) {
       syncStyleControls(root, editor)

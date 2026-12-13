@@ -51,6 +51,8 @@
     data-finder-initial-path="{{ finder_initial_path|default('media://')|e('html_attr') }}"
     data-finder-mime="{{ finder_mime|default('image/')|e('html_attr') }}"
     data-finder-title="{{ finder_title|default('Select image')|e('html_attr') }}"
+    data-finder-max-upload-bytes="{{ finder_max_upload_bytes|default(config('finder.max_upload_bytes', 10485760))|e('html_attr') }}"
+    data-finder-allowed-mimes="{{ finder_allowed_mimes is defined ? finder_allowed_mimes|join(',') : config('finder.allowed_mimes', [])|join(',') }}"
   {% endif %}
 >
   {# Canvas uses frontend styles; floating toolbar stays on admin theme. #}
@@ -157,6 +159,9 @@
     <div class="tiptap-toolbar-row">
     <button type="button" class="tiptap-btn" data-command="insertImage" title="{{ finder_api is defined and finder_api ? 'Insert image from files' : 'Insert image URL' }}" aria-label="Insert image">
       <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M14 2H2a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1M2 3h12v6.3l-2.2-2.2a.75.75 0 0 0-1.06 0L6.5 11.34 5.03 9.87a.75.75 0 0 0-1.06 0L2 11.84zm3.25 2.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5"/></svg>
+    </button>
+    <button type="button" class="tiptap-btn" data-command="editImage" title="Image alt / title" aria-label="Image alt / title" disabled>
+      <svg class="tiptap-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2.5 11.9 11.4 3l1.6 1.6-8.9 8.9H2.5zm9.6-9.7.9-.9a1.1 1.1 0 0 1 1.55 0l.65.65a1.1 1.1 0 0 1 0 1.55l-.9.9zM2 13.5h12V15H2z"/></svg>
     </button>
     <span class="tiptap-sep" aria-hidden="true"></span>
     <button type="button" class="tiptap-btn" data-command="insertTable" title="Insert table" aria-label="Insert table">
