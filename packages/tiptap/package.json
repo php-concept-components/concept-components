@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "build": "esbuild assets-src/entry.js --bundle --minify --format=esm --target=es2022 --outfile=src/Assets/tiptap-editor.js"
+    "build": "esbuild assets-src/entry.js --bundle --minify --format=esm --target=es2022 --outfile=assets/tiptap-editor.js"
   },
   "devDependencies": {
     "@tiptap/core": "3.35.2",

@@ -17,10 +17,13 @@ final class TipTapComponent implements ComponentInterface
     private const string ASSETS_TARGET = 'components/tiptap';
 
     private string $componentDir = __DIR__;
+    private string $componentRootDir;
 
     public function __construct(
         private readonly PathManager $pathManager,
-    ) {}
+    ) {
+        $this->componentRootDir = dirname($this->componentDir);
+    }
 
     public function name(): string
     {
@@ -81,7 +84,7 @@ final class TipTapComponent implements ComponentInterface
     public function viewPaths(): array
     {
         return [
-            self::VIEW_NAMESPACE => $this->componentDir . '/Views',
+            self::VIEW_NAMESPACE => $this->componentRootDir . '/views',
         ];
     }
 
@@ -95,8 +98,8 @@ final class TipTapComponent implements ComponentInterface
         $target = $this->pathManager->get(self::PUBLIC_PATH_KEY, self::ASSETS_TARGET);
 
         return [
-            $this->componentDir . '/Assets/tiptap-editor.css' => $target . '/tiptap-editor.css',
-            $this->componentDir . '/Assets/tiptap-editor.js' => $target . '/tiptap-editor.js',
+            $this->componentRootDir . '/assets/tiptap-editor.css' => $target . '/tiptap-editor.css',
+            $this->componentRootDir . '/assets/tiptap-editor.js' => $target . '/tiptap-editor.js',
         ];
     }
 }

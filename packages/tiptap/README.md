@@ -174,8 +174,8 @@ Call `sanitize()` before save if content is untrusted. PHP schema mirrors the ed
 
 | Goal | Where |
 |------|--------|
-| Toolbar / commands | `src/Views/field.twig`, `assets-src/entry.js` |
-| Editor chrome CSS | `src/Assets/tiptap-editor.css` |
+| Toolbar / commands | `views/field.twig`, `assets-src/entry.js` |
+| Editor chrome CSS | `assets/tiptap-editor.css` |
 | PHP HTML schema | `src/Support/ContentConverter.php` (+ `Support/Extensions` if needed) |
 | TipTap packages | `package.json` → `npm install` → `npm run build` |
 
