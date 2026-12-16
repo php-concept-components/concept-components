@@ -8,6 +8,7 @@
         "packages/form-fields": "component-form-fields",
         "packages/health": "component-health",
         "packages/responsive-image": "component-responsive-image",
+        "packages/tags": "component-tags",
         "packages/tiptap": "component-tiptap",
         "packages/view-assets": "component-view-assets"
     }
