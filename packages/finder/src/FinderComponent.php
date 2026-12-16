@@ -16,10 +16,13 @@ final class FinderComponent implements ComponentInterface
     private const string ASSETS_TARGET = 'components/finder';
 
     private string $componentDir = __DIR__;
+    private string $componentRootDir;
 
     public function __construct(
         private readonly PathManager $pathManager,
-    ) {}
+    ) {
+        $this->componentRootDir = dirname($this->componentDir);
+    }
 
     public function name(): string
     {
@@ -78,7 +81,7 @@ final class FinderComponent implements ComponentInterface
     public function viewPaths(): array
     {
         return [
-            self::VIEW_NAMESPACE => $this->componentDir . '/Views',
+            self::VIEW_NAMESPACE => $this->componentRootDir . '/views',
         ];
     }
 
@@ -92,9 +95,9 @@ final class FinderComponent implements ComponentInterface
         $target = $this->pathManager->get(self::PUBLIC_PATH_KEY, self::ASSETS_TARGET);
 
         return [
-            $this->componentDir . '/Assets/finder.css' => $target . '/finder.css',
-            $this->componentDir . '/Assets/finder.js' => $target . '/finder.js',
-            $this->componentDir . '/Assets/locales' => $target . '/locales',
+            $this->componentRootDir . '/assets/finder.css' => $target . '/finder.css',
+            $this->componentRootDir . '/assets/finder.js' => $target . '/finder.js',
+            $this->componentRootDir . '/assets/locales' => $target . '/locales',
         ];
     }
 }

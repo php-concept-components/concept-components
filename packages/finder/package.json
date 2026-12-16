@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "build": "esbuild assets-src/entry.js --bundle --minify --format=esm --target=es2022 --outfile=src/Assets/finder.js && esbuild assets-src/locales/uk.js --bundle --minify --format=esm --target=es2022 --outfile=src/Assets/locales/uk.js && cp node_modules/vuefinder/dist/vuefinder.css src/Assets/finder.css"
+    "build": "esbuild assets-src/entry.js --bundle --minify --format=esm --target=es2022 --outfile=assets/finder.js && esbuild assets-src/locales/uk.js --bundle --minify --format=esm --target=es2022 --outfile=assets/locales/uk.js && cp node_modules/vuefinder/dist/vuefinder.css assets/finder.css"
   },
   "dependencies": {
     "vue": "^3.5.22",

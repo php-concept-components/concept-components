@@ -13,7 +13,7 @@ Admin file manager for Concept: VueFinder UI + `ozdemir/vuefinder-php` API over 
 
 - Active language comes from the app: `app.locale` / `APP_LOCALE` (fallback `en`).
 - `en` is bundled in `finder.js`.
-- Extra locales (e.g. `uk`) are built to `Assets/locales/*.js`, published, and loaded async.
+- Extra locales (e.g. `uk`) are built to `assets/locales/*.js`, published, and loaded async.
 
 Config:
 
