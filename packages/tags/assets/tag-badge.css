@@ -1,0 +1,27 @@
+.tag-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 30px;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  text-decoration: none;
+  background: color-mix(in srgb, var(--bs-primary, #0d6efd) 12%, transparent);
+  color: var(--bs-primary, #0d6efd);
+  transition: filter 0.15s ease;
+}
+
+.tag-badge:hover {
+  filter: brightness(0.94);
+  color: var(--bs-primary, #0d6efd);
+}
+
+.tag-badge.tag-badge--swatch {
+  background: var(--tag-bg);
+  color: var(--tag-fg);
+}
+
+.tag-badge.tag-badge--swatch:hover {
+  color: var(--tag-fg);
+}

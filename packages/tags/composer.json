@@ -1,0 +1,28 @@
+{
+    "name": "php-concept/component-tags",
+    "description": "Concept component — polymorphic tags (model, taggables, palette, Twig helpers)",
+    "type": "library",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Concept\\Components\\Tags\\": "src/"
+        }
+    },
+    "require": {
+        "php": "^8.4",
+        "cocur/slugify": "^4.6",
+        "illuminate/database": "^13.1",
+        "php-concept/core-2": "^1.0",
+        "php-concept/extension-components": "^3.0",
+        "php-concept/extension-config": "^3.0",
+        "php-concept/extension-path-manager": "^3.0"
+    },
+    "require-dev": {
+        "twig/twig": "^3.0"
+    },
+    "suggest": {
+        "twig/twig": "Enables tag_swatch() and @tags/* view partials",
+        "php-concept/component-form-fields": "Admin color-palette / bootstrap-icon fields for tag forms",
+        "php-concept/component-view-assets": "Asset bag for form-fields used alongside tags"
+    }
+}

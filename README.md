@@ -22,8 +22,10 @@ concept-components/
 ├── packages/
 │   ├── auth-api-token/       → php-concept/component-auth-api-token
 │   ├── debug-bar/            → php-concept/component-debug-bar
+│   ├── form-fields/          → php-concept/component-form-fields
 │   ├── health/               → php-concept/component-health
 │   ├── tiptap/               → php-concept/component-tiptap
+│   ├── view-assets/          → php-concept/component-view-assets
 │   └── …
 ├── packages.json             # monorepo path → split repo name
 ├── scripts/

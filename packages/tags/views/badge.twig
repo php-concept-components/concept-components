@@ -1,0 +1,20 @@
+{#
+  Tag pill: icon + name, optional palette fill.
+
+  Required: tag (object with name, icon?, color?)
+  Optional: href, class, title, tag_name (HTML tag, default a|span)
+#}
+{% set swatch = tag_swatch(tag.color) %}
+{% set el = href is defined and href ? 'a' : (tag_name|default('span')) %}
+{% set assets = asset_base|default(config('tags.asset_base', '/components/tags')) %}
+{% do asset_css(assets ~ '/tag-badge.css') %}
+
+<{{ el }}
+  {% if href is defined and href %}href="{{ href }}"{% endif %}
+  class="tag-badge{{ swatch ? ' tag-badge--swatch' : '' }}{{ class is defined and class ? ' ' ~ class : '' }}"
+  {% if swatch %}style="--tag-bg: {{ swatch.bg }}; --tag-fg: {{ swatch.fg }}"{% endif %}
+  {% if title is defined and title %}title="{{ title }}"{% endif %}
+>
+  {% if tag.icon %}<i class="bi bi-{{ tag.icon }}" aria-hidden="true"></i>{% endif %}
+  {{ tag.name }}
+</{{ el }}>

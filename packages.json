@@ -5,8 +5,10 @@
         "packages/auth-api-token": "component-auth-api-token",
         "packages/debug-bar": "component-debug-bar",
         "packages/finder": "component-finder",
+        "packages/form-fields": "component-form-fields",
         "packages/health": "component-health",
         "packages/responsive-image": "component-responsive-image",
-        "packages/tiptap": "component-tiptap"
+        "packages/tiptap": "component-tiptap",
+        "packages/view-assets": "component-view-assets"
     }
 }

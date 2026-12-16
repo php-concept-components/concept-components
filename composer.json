@@ -7,9 +7,12 @@
         "php": "^8.4",
         "php-concept/component-auth-api-token": "^1.0",
         "php-concept/component-finder": "^1.0",
+        "php-concept/component-form-fields": "^1.0",
         "php-concept/component-health": "^1.0",
         "php-concept/component-responsive-image": "^1.0",
-        "php-concept/component-tiptap": "^1.0"
+        "php-concept/component-tags": "^1.0",
+        "php-concept/component-tiptap": "^1.0",
+        "php-concept/component-view-assets": "^1.0"
     },
     "require-dev": {
         "php-concept/component-debug-bar": "^1.0",
@@ -25,9 +28,12 @@
                     "php-concept/component-auth-api-token": "1.0.0",
                     "php-concept/component-debug-bar": "1.0.0",
                     "php-concept/component-finder": "1.0.0",
+                    "php-concept/component-form-fields": "1.0.0",
                     "php-concept/component-health": "1.0.0",
                     "php-concept/component-responsive-image": "1.0.0",
-                    "php-concept/component-tiptap": "1.0.0"
+                    "php-concept/component-tags": "1.0.0",
+                    "php-concept/component-tiptap": "1.0.0",
+                    "php-concept/component-view-assets": "1.0.0"
                 }
             }
         },
