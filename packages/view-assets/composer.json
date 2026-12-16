@@ -1,0 +1,23 @@
+{
+    "name": "php-concept/component-view-assets",
+    "description": "Concept component — request-scoped HTML asset bag (CSS / JS head / JS body) with optional Twig helpers",
+    "type": "library",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Concept\\Components\\ViewAssets\\": "src/"
+        }
+    },
+    "require": {
+        "php": "^8.4",
+        "php-concept/core-2": "^1.0",
+        "php-concept/extension-components": "^3.0",
+        "psr/http-message": "^2.0"
+    },
+    "require-dev": {
+        "twig/twig": "^3.0"
+    },
+    "suggest": {
+        "twig/twig": "Enables asset_css / asset_js_* / assets_* Twig helpers"
+    }
+}
