@@ -1,0 +1,61 @@
+{#
+  Color field — stores #RRGGBB or empty.
+
+  Requires php-concept/component-view-assets (asset_css / asset_js_head).
+
+  Required: name
+  Optional: value, id, label, error, required, form_text, asset_base, default_swatch (#6c757d)
+#}
+{% set field_id = id|default('form_fields_color_' ~ name|replace({'.': '_', '[': '_', ']': ''})) %}
+{% set assets = asset_base|default(config('form_fields.asset_base', '/components/form-fields')) %}
+{% set current = value|default('') %}
+{% set swatch = default_swatch|default('#6c757d') %}
+
+{% do asset_css(assets ~ '/color.css') %}
+{% do asset_js_head(assets ~ '/color.js', {defer: true}) %}
+
+{% if label is defined and label %}
+  <label class="form-label" for="{{ field_id }}">
+    {{ label }}
+    {% if required|default(false) %}<span class="text-danger">*</span>{% endif %}
+  </label>
+{% endif %}
+
+<div
+  class="form-fields-color{{ error ? ' is-invalid' : '' }}"
+  data-form-fields-color
+  data-default-swatch="{{ swatch|e('html_attr') }}"
+>
+  <div class="input-group">
+    <input
+      type="color"
+      class="form-control form-control-color form-fields-color__picker"
+      value="{{ current ?: swatch }}"
+      title="Pick color"
+      aria-label="Pick color"
+      data-form-fields-color-picker
+      {% if not current %}data-empty="1"{% endif %}
+    >
+    <input
+      type="text"
+      id="{{ field_id }}"
+      name="{{ name }}"
+      class="form-control{{ error ? ' is-invalid' : '' }}"
+      value="{{ current }}"
+      placeholder="#6c757d"
+      autocomplete="off"
+      spellcheck="false"
+      maxlength="7"
+      pattern="#?[0-9A-Fa-f]{6}"
+      data-form-fields-color-input
+      {% if required|default(false) %}required{% endif %}
+    >
+    <button type="button" class="btn btn-outline-secondary" data-form-fields-color-clear title="Clear" aria-label="Clear" {{ current ? '' : 'disabled' }}>
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+  </div>
+</div>
+
+{% if form_text is defined and form_text %}
+  <div class="form-text">{{ form_text }}</div>
+{% endif %}

@@ -1,0 +1,64 @@
+{#
+  Palette color field — stores a palette key (e.g. "blue"), not a raw hex.
+
+  Required: name, swatches (map key => { bg, fg } or key => bg string)
+  Optional: value, id, label, error, required, form_text, asset_base
+#}
+{% set field_id = id|default('form_fields_palette_' ~ name|replace({'.': '_', '[': '_', ']': ''})) %}
+{% set assets = asset_base|default(config('form_fields.asset_base', '/components/form-fields')) %}
+{% set current = value|default('') %}
+{% set items = swatches|default({}) %}
+
+{% do asset_css(assets ~ '/color-palette.css') %}
+
+{% if label is defined and label %}
+  <label class="form-label" id="{{ field_id }}_label">
+    {{ label }}
+    {% if required|default(false) %}<span class="text-danger">*</span>{% endif %}
+  </label>
+{% endif %}
+
+<div
+  class="form-fields-palette{{ error ? ' is-invalid' : '' }}"
+  role="radiogroup"
+  aria-labelledby="{{ field_id }}_label"
+  data-form-fields-palette
+>
+  <label class="form-fields-palette__swatch form-fields-palette__swatch--none{{ current == '' ? ' is-selected' : '' }}">
+    <input
+      type="radio"
+      name="{{ name }}"
+      value=""
+      class="form-fields-palette__input"
+      {{ current == '' ? 'checked' : '' }}
+      {% if required|default(false) %}required{% endif %}
+    >
+    <span class="form-fields-palette__face" title="None" aria-hidden="true">×</span>
+    <span class="visually-hidden">None</span>
+  </label>
+
+  {% for key, swatch in items %}
+    {% set bg = swatch.bg is defined ? swatch.bg : swatch %}
+    {% set fg = swatch.fg is defined ? swatch.fg : '#ffffff' %}
+    <label class="form-fields-palette__swatch{{ current == key ? ' is-selected' : '' }}">
+      <input
+        type="radio"
+        name="{{ name }}"
+        value="{{ key }}"
+        class="form-fields-palette__input"
+        {{ current == key ? 'checked' : '' }}
+      >
+      <span
+        class="form-fields-palette__face"
+        style="background:{{ bg }};color:{{ fg }}"
+        title="{{ key }}"
+        aria-hidden="true"
+      >A</span>
+      <span class="visually-hidden">{{ key }}</span>
+    </label>
+  {% endfor %}
+</div>
+
+{% if form_text is defined and form_text %}
+  <div class="form-text">{{ form_text }}</div>
+{% endif %}

@@ -1,0 +1,20 @@
+{
+    "name": "php-concept/component-form-fields",
+    "description": "Concept component — reusable admin form fields (Twig + assets)",
+    "type": "library",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Concept\\Components\\FormFields\\": "src/"
+        }
+    },
+    "require": {
+        "php": "^8.4",
+        "php-concept/core-2": "^1.0",
+        "php-concept/extension-components": "^3.0",
+        "php-concept/extension-path-manager": "^3.0"
+    },
+    "suggest": {
+        "php-concept/component-view-assets": "Registers bootstrap-icon CSS/JS via asset_css / asset_js_head"
+    }
+}

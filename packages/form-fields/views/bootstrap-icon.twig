@@ -1,0 +1,81 @@
+{#
+  Bootstrap Icons picker field.
+
+  Stores the icon name only (e.g. "tag", "alarm-fill") — not "bi-tag" or "bi bi-tag".
+
+  Requires php-concept/component-view-assets. Layout must render:
+    {{ assets_css() }} / {{ assets_js_head() }} after {% block head %}
+    {{ assets_js_body() }} after {% block scripts %}
+
+  Required: name
+  Optional:
+    value, id, label, error, required, form_text
+    asset_base — default config('form_fields.asset_base')
+    icons_json — URL of bootstrap-icons.json (keys = names)
+#}
+{% set field_id = id|default('form_fields_bi_' ~ name|replace({'.': '_', '[': '_', ']': ''})) %}
+{% set assets = asset_base|default(config('form_fields.asset_base', '/components/form-fields')) %}
+{% set catalog = icons_json|default(config('form_fields.bootstrap_icons_json', '/vendor/bootstrap-icons/bootstrap-icons.json')) %}
+{% set current = value|default('') %}
+
+{% do asset_css(assets ~ '/bootstrap-icon.css') %}
+{% do asset_js_head(assets ~ '/bootstrap-icon.js', {defer: true}) %}
+
+{% if label is defined and label %}
+  <label class="form-label" for="{{ field_id }}">
+    {{ label }}
+    {% if required|default(false) %}<span class="text-danger">*</span>{% endif %}
+  </label>
+{% endif %}
+
+<div
+  class="form-fields-bi{{ error ? ' is-invalid' : '' }}"
+  data-form-fields-bi
+  data-icons-json="{{ catalog|e('html_attr') }}"
+>
+  <div class="input-group">
+    <span class="input-group-text form-fields-bi__preview" data-form-fields-bi-preview aria-hidden="true">
+      {% if current %}
+        <i class="bi bi-{{ current }}"></i>
+      {% else %}
+        <span class="form-fields-bi__placeholder">—</span>
+      {% endif %}
+    </span>
+    <input
+      type="text"
+      id="{{ field_id }}"
+      name="{{ name }}"
+      class="form-control{{ error ? ' is-invalid' : '' }}"
+      value="{{ current }}"
+      placeholder="icon name"
+      autocomplete="off"
+      spellcheck="false"
+      data-form-fields-bi-input
+      {% if required|default(false) %}required{% endif %}
+    >
+    <button type="button" class="btn btn-outline-secondary" data-form-fields-bi-open title="Browse icons" aria-label="Browse icons">
+      <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>
+    </button>
+    <button type="button" class="btn btn-outline-secondary" data-form-fields-bi-clear title="Clear" aria-label="Clear" {{ current ? '' : 'disabled' }}>
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div class="form-fields-bi__panel d-none" data-form-fields-bi-panel hidden>
+    <div class="form-fields-bi__panel-head">
+      <input
+        type="search"
+        class="form-control form-control-sm"
+        placeholder="Search icons…"
+        aria-label="Search icons"
+        data-form-fields-bi-search
+      >
+    </div>
+    <div class="form-fields-bi__grid" data-form-fields-bi-grid role="listbox" aria-label="Bootstrap icons"></div>
+    <div class="form-fields-bi__panel-foot text-muted small" data-form-fields-bi-status>Loading…</div>
+  </div>
+</div>
+
+{% if form_text is defined and form_text %}
+  <div class="form-text">{{ form_text }}</div>
+{% endif %}
