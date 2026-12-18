@@ -1,0 +1,52 @@
+{#
+  Recursive nested <li> nodes for DnD tree.
+  Required: nodes, route_edit, route_destroy, csrf_token
+  Optional: frontend_category_route
+#}
+{% for category in nodes %}
+  <li class="category-tree-node" data-id="{{ category.id }}">
+    <div class="category-tree-row d-flex align-items-center gap-2 py-2 px-2 border-bottom bg-body">
+      <span class="category-tree-handle text-muted user-select-none" title="Drag" aria-label="Drag to reorder" role="button" tabindex="0">
+        <i class="bi bi-grip-vertical" aria-hidden="true"></i>
+      </span>
+      <span class="text-muted small">#{{ category.id }}</span>
+      <a href="{{ uri(route_edit, {id: category.id}) }}" class="fw-semibold text-decoration-none flex-grow-1">{{ category.name }}</a>
+      <span class="text-muted small text-nowrap d-none d-md-inline">{{ category.slug }}</span>
+      {% if frontend_category_route is defined and frontend_category_route %}
+        <a
+          class="link-secondary"
+          href="{{ uri(frontend_category_route, {slug: category.slug}) }}"
+          target="_blank"
+          rel="noopener"
+          title="Open on frontend"
+          aria-label="Open on frontend"
+        >
+          <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+        </a>
+      {% endif %}
+      <span class="text-muted small text-nowrap d-none d-lg-inline">{{ category.updated_at ? category.updated_at|date('Y-m-d H:i') : '—' }}</span>
+      <span class="text-nowrap">
+        <form action="{{ uri(route_destroy, {id: category.id}) }}" method="post" class="d-inline" onsubmit="return confirm('Delete this category and its children?')">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete" aria-label="Delete">
+            <i class="bi bi-trash"></i>
+          </button>
+        </form>
+        <a class="btn btn-outline-secondary btn-sm" href="{{ uri(route_edit, {id: category.id}) }}" title="Edit" aria-label="Edit">
+          <i class="bi bi-pencil"></i>
+        </a>
+      </span>
+    </div>
+    <ul class="category-tree-list list-unstyled mb-0 ms-3 border-start">
+      {% if category.children is defined and category.children is not empty %}
+        {% include '@categories/admin/_tree_nodes.twig' with {
+          nodes: category.children,
+          route_edit: route_edit,
+          route_destroy: route_destroy,
+          csrf_token: csrf_token,
+          frontend_category_route: frontend_category_route|default(null),
+        } only %}
+      {% endif %}
+    </ul>
+  </li>
+{% endfor %}

@@ -5,6 +5,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
+        "php-concept/component-admin-crud": "^1.0",
         "php-concept/component-auth-api-token": "^1.0",
         "php-concept/component-finder": "^1.0",
         "php-concept/component-form-fields": "^1.0",
@@ -25,6 +26,7 @@
             "options": {
                 "symlink": true,
                 "versions": {
+                    "php-concept/component-admin-crud": "1.0.0",
                     "php-concept/component-auth-api-token": "1.0.0",
                     "php-concept/component-debug-bar": "1.0.0",
                     "php-concept/component-finder": "1.0.0",

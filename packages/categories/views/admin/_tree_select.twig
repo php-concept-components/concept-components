@@ -1,0 +1,30 @@
+{#
+  Nested-set category <select> (monospace tree labels).
+  Required: name, label, options (id => label)
+  Optional: id (default name), selected, empty_label, field (errors key, default name),
+            help, exclude_id
+#}
+{% set field_name = name %}
+{% set field_id = id|default(field_name) %}
+{% set error_field = field|default(field_name) %}
+{% set selected_value = selected|default('') %}
+{% set empty_option = empty_label|default('— none —') %}
+{% set skip_id = exclude_id|default(null) %}
+
+<label class="form-label" for="{{ field_id }}">{{ label }}</label>
+<select
+  id="{{ field_id }}"
+  name="{{ field_name }}"
+  class="form-select font-monospace {{ errors[error_field] is defined and errors[error_field] ? 'is-invalid' : '' }}"
+>
+  <option value="">{{ empty_option }}</option>
+  {% for opt_id, opt_label in options %}
+    {% if skip_id is null or opt_id != skip_id %}
+      <option value="{{ opt_id }}" {{ selected_value == opt_id ? 'selected' : '' }}>{{ opt_label }}</option>
+    {% endif %}
+  {% endfor %}
+</select>
+{% include '@admin-crud/field-errors.twig' with { field: error_field } %}
+{% if help is defined and help %}
+  <div class="form-text">{{ help }}</div>
+{% endif %}

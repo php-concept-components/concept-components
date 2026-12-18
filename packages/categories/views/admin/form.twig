@@ -1,0 +1,125 @@
+{#
+  Admin category form (content only). Wrap with app layout + content_header.
+
+  Required: category (null = create), parent_options (id => label), csrf_token, errors?, old?
+  Optional routes / frontend:
+    route_index, route_store, route_update
+    frontend_category_route, frontend_category_base
+#}
+{% set is_edit = category is not null %}
+{% set route_index = route_index|default('admin.categories') %}
+{% set route_store = route_store|default('admin.categories.store') %}
+{% set route_update = route_update|default('admin.categories.update') %}
+
+<div class="card">
+  <form
+    action="{{ is_edit ? uri(route_update, {id: category.id}) : uri(route_store) }}"
+    method="post"
+  >
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <div class="card-body">
+      <div class="row g-4">
+        <div class="col-md-8">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label" for="name">Name <span class="text-danger">*</span></label>
+              <input
+                id="name"
+                type="text"
+                name="name"
+                class="form-control {{ errors.name is defined and errors.name ? 'is-invalid' : '' }}"
+                value="{{ old.name|default(category ? category.name : '') }}"
+                required
+              >
+              {% include '@admin-crud/field-errors.twig' with { field: 'name' } %}
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="description">Description</label>
+              <textarea
+                id="description"
+                name="description"
+                rows="8"
+                class="form-control {{ errors.description is defined and errors.description ? 'is-invalid' : '' }}"
+              >{{ old.description|default(category ? category.description : '') }}</textarea>
+              {% include '@admin-crud/field-errors.twig' with { field: 'description' } %}
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="row g-3">
+            <div class="col-12">
+              {% set slug_value = old.slug|default(category ? category.slug : '') %}
+              <label class="form-label" for="slug">Slug</label>
+              <div class="input-group">
+                <input
+                  id="slug"
+                  type="text"
+                  name="slug"
+                  class="form-control {{ errors.slug is defined and errors.slug ? 'is-invalid' : '' }}"
+                  value="{{ slug_value }}"
+                  placeholder="auto from name"
+                  data-frontend-slug-input
+                >
+                {% if frontend_category_base is defined and frontend_category_base %}
+                  <a
+                    class="btn btn-outline-secondary{{ slug_value ? '' : ' disabled' }}"
+                    href="{{ slug_value ? frontend_category_base ~ slug_value : '#' }}"
+                    target="_blank"
+                    rel="noopener"
+                    title="Open on frontend"
+                    aria-label="Open on frontend"
+                    data-frontend-slug-link
+                    data-frontend-base="{{ frontend_category_base }}"
+                  >
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                  </a>
+                {% endif %}
+              </div>
+              {% include '@admin-crud/field-errors.twig' with { field: 'slug' } %}
+              <div class="form-text">Leave empty to generate from name.</div>
+            </div>
+            <div class="col-12">
+              {% include '@categories/admin/_tree_select.twig' with {
+                name: 'parent_id',
+                label: 'Parent',
+                options: parent_options,
+                selected: old.parent_id|default(category ? category.parent_id : ''),
+                empty_label: '— Root —',
+                exclude_id: category ? category.id : null,
+                help: 'Cannot choose this category or its descendants.',
+              } %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer d-flex gap-2 justify-content-end">
+      <a href="{{ uri(route_index) }}" class="btn btn-outline-secondary">Cancel</a>
+      <button type="submit" class="btn btn-primary">{{ is_edit ? 'Save' : 'Create' }}</button>
+    </div>
+  </form>
+</div>
+
+{% if frontend_category_base is defined and frontend_category_base %}
+<script>
+  const slugInput = document.querySelector('[data-frontend-slug-input]')
+  const slugLink = document.querySelector('[data-frontend-slug-link]')
+  if (slugInput && slugLink) {
+    const syncSlugLink = () => {
+      const slug = slugInput.value.trim()
+      const base = slugLink.dataset.frontendBase || ''
+      if (slug && base) {
+        slugLink.href = base + encodeURIComponent(slug)
+        slugLink.classList.remove('disabled')
+        slugLink.removeAttribute('aria-disabled')
+      } else {
+        slugLink.href = '#'
+        slugLink.classList.add('disabled')
+        slugLink.setAttribute('aria-disabled', 'true')
+      }
+    }
+    slugInput.addEventListener('input', syncSlugLink)
+    syncSlugLink()
+  }
+</script>
+{% endif %}

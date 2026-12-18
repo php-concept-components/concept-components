@@ -1,0 +1,28 @@
+{
+    "name": "php-concept/component-categories",
+    "description": "Concept component — nested-set categories (admin tree, DnD move, select partials)",
+    "type": "library",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Concept\\Components\\Categories\\": "src/"
+        }
+    },
+    "require": {
+        "php": "^8.4",
+        "cocur/slugify": "^4.6",
+        "illuminate/database": "^13.1",
+        "php-concept/component-admin-crud": "^1.0",
+        "php-concept/component-nested-set": "^1.0",
+        "php-concept/core-2": "^1.0",
+        "php-concept/extension-casting-valinor": "^3.0",
+        "php-concept/extension-components": "^3.0",
+        "php-concept/extension-form-request": "^3.0"
+    },
+    "require-dev": {
+        "twig/twig": "^3.0"
+    },
+    "suggest": {
+        "twig/twig": "Enables @categories/admin/* view partials"
+    }
+}

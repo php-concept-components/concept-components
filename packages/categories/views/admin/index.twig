@@ -1,0 +1,221 @@
+{#
+  Admin categories tree (content only). Wrap with app layout + content_header.
+
+  Required: categories, filter, filter_query, csrf_token, tree_mode
+  Optional: route_*, frontend_category_route
+#}
+{% set route_index = route_index|default('admin.categories') %}
+{% set route_create = route_create|default('admin.categories.create') %}
+{% set route_edit = route_edit|default('admin.categories.edit') %}
+{% set route_destroy = route_destroy|default('admin.categories.destroy') %}
+{% set route_move = route_move|default('admin.categories.move') %}
+
+<form id="categories-filter" method="get" action="{{ uri(route_index) }}" class="d-none"></form>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-tools">
+      <a class="btn btn-primary btn-sm" href="{{ uri(route_create) }}">
+        <i class="bi bi-plus-lg me-1"></i> New category
+      </a>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <div class="px-3 pt-3 pb-2 border-bottom">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label form-label-sm mb-1" for="filter_name">Name</label>
+          <input
+            form="categories-filter"
+            id="filter_name"
+            type="search"
+            name="name"
+            class="form-control form-control-sm"
+            value="{{ filter.name|default('') }}"
+            placeholder="Filter…"
+          >
+        </div>
+        <div class="col-md-4">
+          <label class="form-label form-label-sm mb-1" for="filter_slug">Slug</label>
+          <input
+            form="categories-filter"
+            id="filter_slug"
+            type="search"
+            name="slug"
+            class="form-control form-control-sm"
+            value="{{ filter.slug|default('') }}"
+            placeholder="Filter…"
+          >
+        </div>
+        <div class="col-md-3">
+          <label class="form-label form-label-sm mb-1" for="filter_updated_at">Updated</label>
+          <input
+            form="categories-filter"
+            id="filter_updated_at"
+            type="date"
+            name="updated_at"
+            class="form-control form-control-sm"
+            value="{{ filter.updatedAt|default('') }}"
+            onchange="this.form.requestSubmit()"
+          >
+        </div>
+        <div class="col-md-1 text-end">
+          <button form="categories-filter" type="submit" class="btn btn-outline-secondary btn-sm" title="Apply filters" aria-label="Apply filters">
+            <i class="bi bi-funnel" aria-hidden="true"></i>
+          </button>
+          {% if filter.isActive %}
+            <a href="{{ uri(route_index) }}" class="btn btn-outline-secondary btn-sm" title="Reset filters" aria-label="Reset filters">
+              <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if categories is empty %}
+      <div class="text-center text-muted py-5">
+        {{ filter.isActive ? 'No categories match the current filters.' : 'No categories yet.' }}
+      </div>
+    {% elseif tree_mode %}
+      <ul
+        id="category-tree-root"
+        class="category-tree-list list-unstyled mb-0"
+        data-category-tree
+        data-move-url="{{ uri(route_move) }}"
+        data-csrf="{{ csrf_token }}"
+      >
+        {% include '@categories/admin/_tree_nodes.twig' with {
+          nodes: categories,
+          route_edit: route_edit,
+          route_destroy: route_destroy,
+          csrf_token: csrf_token,
+          frontend_category_route: frontend_category_route|default(null),
+        } only %}
+      </ul>
+    {% else %}
+      <ul class="list-unstyled mb-0">
+        {% for category in categories %}
+          <li class="d-flex align-items-center gap-2 py-2 px-3 border-bottom">
+            <div class="flex-grow-1" style="padding-left: {{ (category.depth|default(0)) * 1.25 }}rem">
+              <a href="{{ uri(route_edit, {id: category.id}) }}" class="fw-semibold text-decoration-none">{{ category.name }}</a>
+              <div class="text-muted small">{{ category.slug }}</div>
+            </div>
+            <form action="{{ uri(route_destroy, {id: category.id}) }}" method="post" class="d-inline" onsubmit="return confirm('Delete this category and its children?')">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete" aria-label="Delete">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+            <a class="btn btn-outline-secondary btn-sm" href="{{ uri(route_edit, {id: category.id}) }}" title="Edit" aria-label="Edit">
+              <i class="bi bi-pencil"></i>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</div>
+
+{% if tree_mode %}
+{% include '@nested-set/sortable.twig' %}
+<style>
+  .category-tree-handle { cursor: grab; }
+  .category-tree-handle:active { cursor: grabbing; }
+  .category-tree-list .sortable-ghost { opacity: 0.45; }
+  .category-tree-list .sortable-drag { opacity: 1; box-shadow: 0 0.25rem 0.75rem rgba(0,0,0,.12); }
+  .category-tree-list.category-tree-list { min-height: 0.5rem; }
+</style>
+<script>
+(function () {
+  const root = document.querySelector('[data-category-tree]')
+  if (!root || typeof Sortable === 'undefined') return
+
+  const moveUrl = root.dataset.moveUrl
+  const csrf = root.dataset.csrf
+  let busy = false
+
+  const initSortable = (el) => {
+    Sortable.create(el, {
+      group: 'categories',
+      animation: 150,
+      handle: '.category-tree-handle',
+      draggable: '.category-tree-node',
+      fallbackOnBody: true,
+      swapThreshold: 0.65,
+      emptyInsertThreshold: 24,
+      onEnd: async (evt) => {
+        if (busy) return
+        if (evt.from === evt.to && evt.oldIndex === evt.newIndex) return
+
+        const item = evt.item
+        const id = Number(item.dataset.id)
+        if (!id) return
+
+        const parentList = item.parentElement
+        const parentNode = parentList && parentList.closest
+          ? parentList.closest('.category-tree-node')
+          : null
+        const siblings = [...parentList.children].filter((n) => n.classList && n.classList.contains('category-tree-node'))
+        const index = siblings.indexOf(item)
+
+        let position
+        let targetId = null
+
+        if (parentNode) {
+          if (siblings.length === 1) {
+            position = 'inside'
+            targetId = Number(parentNode.dataset.id)
+          } else if (index === 0) {
+            position = 'before'
+            targetId = Number(siblings[1].dataset.id)
+          } else {
+            position = 'after'
+            targetId = Number(siblings[index - 1].dataset.id)
+          }
+        } else {
+          if (siblings.length === 1) {
+            position = 'root'
+          } else if (index === 0) {
+            position = 'before'
+            targetId = Number(siblings[1].dataset.id)
+          } else {
+            position = 'after'
+            targetId = Number(siblings[index - 1].dataset.id)
+          }
+        }
+
+        const body = new URLSearchParams()
+        body.set('_csrf_token', csrf)
+        body.set('id', String(id))
+        body.set('position', position)
+        if (targetId) body.set('target_id', String(targetId))
+
+        busy = true
+        try {
+          const res = await fetch(moveUrl, {
+            method: 'POST',
+            headers: {
+              'Accept': 'application/json',
+              'X-Requested-With': 'XMLHttpRequest',
+              'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+            },
+            body,
+          })
+          const data = await res.json().catch(() => ({}))
+          if (!res.ok || data.ok === false) {
+            throw new Error(data.message || 'Move failed')
+          }
+        } catch (err) {
+          alert(err.message || 'Move failed')
+          window.location.reload()
+        } finally {
+          busy = false
+        }
+      },
+    })
+  }
+
+  document.querySelectorAll('.category-tree-list').forEach(initSortable)
+})()
+</script>
+{% endif %}
