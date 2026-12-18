@@ -45,6 +45,30 @@ final class Post extends Model
 $post->tags()->sync([1, 2, 3]);
 ```
 
+## Admin listing / form
+
+Requires `php-concept/component-admin-crud`.
+
+- `TagService::paginate(SortQuery, TagListFilter)` + `SORTABLE` / `SORT_DEFAULT`
+- `Concept\Components\Tags\Listing\TagListFilter`
+- `Concept\Components\Tags\Dto\TagDto`
+- `StoreTagRequest` / `UpdateTagRequest`
+- `TagRules::form()`
+
+```php
+use Concept\Components\Tags\Dto\TagDto;
+use Concept\Components\Tags\Http\Requests\StoreTagRequest;
+use Concept\Components\Tags\Services\TagService;
+
+public function store(StoreTagRequest $request, TagService $tags): ResponseInterface
+{
+    /** @var TagDto $data */
+    $data = $request->toDto();
+    $tags->create($data);
+    // …
+}
+```
+
 ## Palette
 
 `config/tags.php` (or component defaults):
@@ -71,5 +95,16 @@ return [
 ```
 
 Requires `php-concept/component-view-assets` for `asset_css` used by the badge partial.
+
+## Admin views
+
+Content partials (wrap with your admin layout + header):
+
+| Partial | Role |
+|---------|------|
+| `@tags/admin/index.twig` | Filterable tags table |
+| `@tags/admin/form.twig` | Create/edit form |
+
+Optional: `frontend_tag_route` / `frontend_tag_base` for “open on frontend” links.
 
 Published CSS lives in package `assets/`; Twig partials in `views/` (not under `src/`).

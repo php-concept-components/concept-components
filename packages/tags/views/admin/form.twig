@@ -1,0 +1,113 @@
+{#
+  Admin tag create/edit form (content + slug preview script).
+
+  Required: tag (null|model), csrf_token
+  Optional: errors, old
+  Optional route names:
+    route_index, route_store, route_update
+  Optional frontend slug preview:
+    frontend_tag_route — e.g. 'blog.tag'
+    frontend_tag_base — e.g. uri('blog') ~ '/tag/'
+#}
+{% set is_edit = tag is not null %}
+{% set route_index = route_index|default('admin.tags') %}
+{% set route_store = route_store|default('admin.tags.store') %}
+{% set route_update = route_update|default('admin.tags.update') %}
+
+<div class="card">
+  <form
+    action="{{ is_edit ? uri(route_update, {id: tag.id}) : uri(route_store) }}"
+    method="post"
+  >
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="name">Name <span class="text-danger">*</span></label>
+          <input id="name" type="text" name="name" class="form-control {{ errors.name is defined and errors.name ? 'is-invalid' : '' }}" value="{{ old.name|default(tag ? tag.name : '') }}" required>
+          {% include '@admin-crud/field-errors.twig' with { field: 'name' } %}
+        </div>
+        <div class="col-md-6">
+          {% set slug_value = old.slug|default(tag ? tag.slug : '') %}
+          <label class="form-label" for="slug">Slug</label>
+          <div class="input-group">
+            <input
+              id="slug"
+              type="text"
+              name="slug"
+              class="form-control {{ errors.slug is defined and errors.slug ? 'is-invalid' : '' }}"
+              value="{{ slug_value }}"
+              placeholder="auto from name"
+              {% if frontend_tag_base is defined and frontend_tag_base %}data-frontend-slug-input{% endif %}
+            >
+            {% if frontend_tag_route is defined and frontend_tag_route and frontend_tag_base is defined and frontend_tag_base %}
+              <a
+                class="btn btn-outline-secondary{{ slug_value ? '' : ' disabled' }}"
+                href="{{ slug_value ? uri(frontend_tag_route, {slug: slug_value}) : '#' }}"
+                target="_blank"
+                rel="noopener"
+                title="Open on frontend"
+                aria-label="Open on frontend"
+                data-frontend-slug-link
+                data-frontend-base="{{ frontend_tag_base }}"
+              >
+                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+              </a>
+            {% endif %}
+          </div>
+          {% include '@admin-crud/field-errors.twig' with { field: 'slug' } %}
+          <div class="form-text">Leave empty to generate from name. A number is added only if the slug already exists.</div>
+        </div>
+        <div class="col-md-6">
+          {% include '@form-fields/bootstrap-icon.twig' with {
+            name: 'icon',
+            label: 'Icon',
+            value: old.icon|default(tag ? tag.icon : ''),
+            error: errors.icon is defined and errors.icon,
+            form_text: 'Bootstrap Icons name only (e.g. tag, bookmark-star).',
+          } %}
+          {% include '@admin-crud/field-errors.twig' with { field: 'icon' } %}
+        </div>
+        <div class="col-md-6">
+          {% include '@form-fields/color-palette.twig' with {
+            name: 'color',
+            label: 'Color',
+            value: old.color|default(tag ? tag.color : ''),
+            swatches: config('tags.palette', {}),
+            error: errors.color is defined and errors.color,
+            form_text: 'Optional palette swatch (bg + fg from config).',
+          } %}
+          {% include '@admin-crud/field-errors.twig' with { field: 'color' } %}
+        </div>
+      </div>
+    </div>
+    <div class="card-footer d-flex gap-2 justify-content-end">
+      <a href="{{ uri(route_index) }}" class="btn btn-outline-secondary">Cancel</a>
+      <button type="submit" class="btn btn-primary">{{ is_edit ? 'Save' : 'Create' }}</button>
+    </div>
+  </form>
+</div>
+
+{% if frontend_tag_base is defined and frontend_tag_base %}
+<script>
+  const slugInput = document.querySelector('[data-frontend-slug-input]')
+  const slugLink = document.querySelector('[data-frontend-slug-link]')
+  if (slugInput && slugLink) {
+    const syncSlugLink = () => {
+      const slug = slugInput.value.trim()
+      const base = slugLink.dataset.frontendBase || ''
+      if (slug && base) {
+        slugLink.href = base + encodeURIComponent(slug)
+        slugLink.classList.remove('disabled')
+        slugLink.removeAttribute('aria-disabled')
+      } else {
+        slugLink.href = '#'
+        slugLink.classList.add('disabled')
+        slugLink.setAttribute('aria-disabled', 'true')
+      }
+    }
+    slugInput.addEventListener('input', syncSlugLink)
+    syncSlugLink()
+  }
+</script>
+{% endif %}

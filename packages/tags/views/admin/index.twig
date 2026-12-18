@@ -1,0 +1,163 @@
+{#
+  Admin tags table (content only). Wrap with app layout + content_header.
+
+  Required: tags, sort_column, sort_dir, filter, filter_query, csrf_token
+  Optional route names (defaults match typical Concept admin):
+    route_index, route_create, route_edit, route_destroy
+  Optional frontend preview:
+    frontend_tag_route — e.g. 'blog.tag' (omit to hide open links)
+#}
+{% set route_index = route_index|default('admin.tags') %}
+{% set route_create = route_create|default('admin.tags.create') %}
+{% set route_edit = route_edit|default('admin.tags.edit') %}
+{% set route_destroy = route_destroy|default('admin.tags.destroy') %}
+
+<form id="tags-filter" method="get" action="{{ uri(route_index) }}" class="d-none">
+  <input type="hidden" name="sort" value="{{ sort_column }}">
+  <input type="hidden" name="dir" value="{{ sort_dir }}">
+</form>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-tools">
+      <a class="btn btn-primary btn-sm" href="{{ uri(route_create) }}">
+        <i class="bi bi-plus-lg me-1"></i> New tag
+      </a>
+    </div>
+  </div>
+  <div class="card-body table-responsive p-0">
+    <table class="table table-striped table-hover mb-0 align-middle">
+      <thead>
+        <tr>
+          {% include '@admin-crud/sortable-th.twig' with { column: 'id', label: 'ID', sort_column: sort_column, sort_dir: sort_dir, filter_query: filter_query, route: route_index } %}
+          {% include '@admin-crud/sortable-th.twig' with { column: 'name', label: 'Name', sort_column: sort_column, sort_dir: sort_dir, filter_query: filter_query, route: route_index } %}
+          {% include '@admin-crud/sortable-th.twig' with { column: 'slug', label: 'Slug', sort_column: sort_column, sort_dir: sort_dir, filter_query: filter_query, route: route_index } %}
+          {% include '@admin-crud/sortable-th.twig' with { column: 'updated_at', label: 'Updated', sort_column: sort_column, sort_dir: sort_dir, filter_query: filter_query, route: route_index } %}
+          <th class="text-end">Actions</th>
+        </tr>
+        <tr class="table-filters">
+          <th></th>
+          <th>
+            <input
+              form="tags-filter"
+              id="filter_name"
+              type="search"
+              name="name"
+              class="form-control form-control-sm"
+              value="{{ filter.name|default('') }}"
+              placeholder="Filter…"
+              aria-label="Filter by name"
+            >
+          </th>
+          <th>
+            <input
+              form="tags-filter"
+              id="filter_slug"
+              type="search"
+              name="slug"
+              class="form-control form-control-sm"
+              value="{{ filter.slug|default('') }}"
+              placeholder="Filter…"
+              aria-label="Filter by slug"
+            >
+          </th>
+          <th>
+            <input
+              form="tags-filter"
+              id="filter_updated_at"
+              type="date"
+              name="updated_at"
+              class="form-control form-control-sm"
+              value="{{ filter.updatedAt|default('') }}"
+              aria-label="Filter by updated date"
+              onchange="this.form.requestSubmit()"
+            >
+          </th>
+          <th class="text-end text-nowrap">
+            <button
+              form="tags-filter"
+              type="submit"
+              class="btn btn-outline-secondary btn-sm"
+              title="Apply filters"
+              aria-label="Apply filters"
+            >
+              <i class="bi bi-funnel" aria-hidden="true"></i>
+            </button>
+            {% if filter.isActive %}
+              <a
+                href="{{ uri(route_index) }}?sort={{ sort_column }}&dir={{ sort_dir }}"
+                class="btn btn-outline-secondary btn-sm"
+                title="Reset filters"
+                aria-label="Reset filters"
+              >
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+              </a>
+            {% endif %}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tag in tags %}
+          <tr>
+            <td class="text-muted">#{{ tag.id }}</td>
+            <td>
+              {% include '@tags/badge.twig' with {
+                tag: tag,
+                href: uri(route_edit, {id: tag.id}),
+                title: 'Edit tag',
+              } %}
+            </td>
+            <td>
+              <div class="d-flex align-items-center gap-1">
+                <span>{{ tag.slug }}</span>
+                {% if frontend_tag_route is defined and frontend_tag_route %}
+                  <a
+                    class="link-secondary"
+                    href="{{ uri(frontend_tag_route, {slug: tag.slug}) }}"
+                    target="_blank"
+                    rel="noopener"
+                    title="Open on frontend"
+                    aria-label="Open on frontend"
+                  >
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                  </a>
+                {% endif %}
+              </div>
+            </td>
+            <td class="text-nowrap">{{ tag.updated_at ? tag.updated_at|date('Y-m-d H:i') : '—' }}</td>
+            <td class="text-end text-nowrap">
+              <form action="{{ uri(route_destroy, {id: tag.id}) }}" method="post" class="d-inline" onsubmit="return confirm('Delete this tag?')">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete" aria-label="Delete">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+              <a
+                class="btn btn-outline-secondary btn-sm"
+                href="{{ uri(route_edit, {id: tag.id}) }}"
+                title="Edit"
+                aria-label="Edit"
+              >
+                <i class="bi bi-pencil"></i>
+              </a>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="5" class="text-center text-muted py-4">
+              {{ filter.isActive ? 'No tags match the current filters.' : 'No tags yet.' }}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if tags.total > 0 %}
+    <div class="card-footer clearfix">
+      <span class="float-start text-muted">
+        Showing <strong>{{ tags.firstItem }}–{{ tags.lastItem }}</strong> of {{ tags.total }}
+      </span>
+      {% include '@admin-crud/pagination.twig' with { items: tags } %}
+    </div>
+  {% endif %}
+</div>

@@ -2,16 +2,39 @@
 
 namespace Concept\Components\Tags\Services;
 
+use Concept\Components\AdminCrud\Listing\SortQuery;
+use Concept\Components\AdminCrud\Support\UniqueSlug;
+use Concept\Components\Tags\Dto\TagDto;
 use Concept\Components\Tags\Exceptions\TagNotFoundException;
+use Concept\Components\Tags\Listing\TagListFilter;
 use Concept\Components\Tags\Models\Tag;
 use Concept\Components\Tags\Support\TagPalette;
 use Cocur\Slugify\SlugifyInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 final class TagService
 {
     private const string ERR_NOT_FOUND = 'Tag not found.';
+
+    public const string SORT_DEFAULT = Tag::FIELD_ID;
+
+    /** @var list<string> */
+    public const array SORTABLE = [
+        Tag::FIELD_ID,
+        Tag::FIELD_NAME,
+        Tag::FIELD_SLUG,
+        Tag::FIELD_UPDATED_AT,
+    ];
+
+    /** @var array<string, string> */
+    private const array SORT_COLUMNS = [
+        Tag::FIELD_ID => Tag::TABLE_NAME . '.' . Tag::FIELD_ID,
+        Tag::FIELD_NAME => Tag::TABLE_NAME . '.' . Tag::FIELD_NAME,
+        Tag::FIELD_SLUG => Tag::TABLE_NAME . '.' . Tag::FIELD_SLUG,
+        Tag::FIELD_UPDATED_AT => Tag::TABLE_NAME . '.' . Tag::FIELD_UPDATED_AT,
+    ];
 
     public function __construct(
         private readonly Tag $tag,
@@ -23,6 +46,38 @@ final class TagService
     public function query(): Builder
     {
         return $this->tag->newQuery();
+    }
+
+    /** @return LengthAwarePaginator<int, Tag> */
+    public function paginate(int $perPage, SortQuery $sort, TagListFilter $filter): LengthAwarePaginator
+    {
+        $query = $this->query();
+        $this->applyFilter($query, $filter);
+        $query->orderBy(self::SORT_COLUMNS[$sort->column], $sort->direction);
+
+        if ($sort->column !== Tag::FIELD_ID) {
+            $query->orderByDesc(Tag::TABLE_NAME . '.' . Tag::FIELD_ID);
+        }
+
+        return $query->paginate($perPage)->withQueryString();
+    }
+
+    /** @param Builder<Tag> $query */
+    private function applyFilter(Builder $query, TagListFilter $filter): void
+    {
+        if ($filter->name !== null) {
+            $like = '%' . addcslashes($filter->name, '%_\\') . '%';
+            $query->where(Tag::TABLE_NAME . '.' . Tag::FIELD_NAME, 'like', $like);
+        }
+
+        if ($filter->slug !== null) {
+            $like = '%' . addcslashes($filter->slug, '%_\\') . '%';
+            $query->where(Tag::TABLE_NAME . '.' . Tag::FIELD_SLUG, 'like', $like);
+        }
+
+        if ($filter->updatedAt !== null) {
+            $query->whereDate(Tag::TABLE_NAME . '.' . Tag::FIELD_UPDATED_AT, $filter->updatedAt);
+        }
     }
 
     /** @return Collection<int, Tag> */
@@ -53,27 +108,18 @@ final class TagService
         return $this->query()->where(Tag::FIELD_SLUG, $slug)->first();
     }
 
-    public function create(
-        string $name,
-        ?string $slug = null,
-        ?string $icon = null,
-        ?string $color = null,
-    ): Tag {
+    public function create(TagDto $data): Tag
+    {
         $tag = $this->tag->newInstance();
-        $this->fill($tag, $name, $slug, $icon, $color);
+        $this->fill($tag, $data);
         $tag->save();
 
         return $tag;
     }
 
-    public function update(
-        Tag $tag,
-        string $name,
-        ?string $slug = null,
-        ?string $icon = null,
-        ?string $color = null,
-    ): Tag {
-        $this->fill($tag, $name, $slug, $icon, $color);
+    public function update(Tag $tag, TagDto $data): Tag
+    {
+        $this->fill($tag, $data);
         $tag->save();
 
         return $tag;
@@ -100,28 +146,20 @@ final class TagService
         return $this->tagPalette->swatch($key);
     }
 
-    private function fill(
-        Tag $tag,
-        string $name,
-        ?string $slug,
-        ?string $icon,
-        ?string $color,
-    ): void {
+    private function fill(Tag $tag, TagDto $data): void
+    {
         $ignoreId = $tag->exists ? $tag->getId() : null;
-        $slugSource = is_string($slug) ? trim($slug) : '';
+        $slugSource = is_string($data->slug) ? trim($data->slug) : '';
         $resolvedSlug = $this->uniqueSlug(
-            $slugSource !== '' ? $slugSource : $name,
+            $slugSource !== '' ? $slugSource : $data->name,
             $ignoreId,
         );
 
-        $normalizedIcon = $this->normalizeIcon($icon);
-        $normalizedColor = $this->normalizeColor($color);
-
         $tag->fill([
-            Tag::FIELD_NAME => $name,
+            Tag::FIELD_NAME => $data->name,
             Tag::FIELD_SLUG => $resolvedSlug,
-            Tag::FIELD_ICON => $normalizedIcon,
-            Tag::FIELD_COLOR => $normalizedColor,
+            Tag::FIELD_ICON => $this->normalizeIcon($data->icon),
+            Tag::FIELD_COLOR => $this->normalizeColor($data->color),
         ]);
     }
 
@@ -148,24 +186,18 @@ final class TagService
     {
         $base = $this->slugify->slugify($value);
         $base = $base !== '' ? $base : 'item';
-        $slug = $base;
-        $i = 1;
 
-        while ($this->slugExists($slug, $ignoreId)) {
-            $slug = $base . '-' . $i;
-            ++$i;
-        }
-
-        return $slug;
-    }
-
-    private function slugExists(string $slug, ?int $ignoreId): bool
-    {
-        $query = $this->query()->where(Tag::FIELD_SLUG, $slug);
+        $query = $this->query()->where(static function ($q) use ($base): void {
+            $q->where(Tag::FIELD_SLUG, $base)
+                ->orWhere(Tag::FIELD_SLUG, 'like', UniqueSlug::likeSuffixPattern($base));
+        });
         if ($ignoreId !== null) {
             $query->where(Tag::FIELD_ID, '!=', $ignoreId);
         }
 
-        return $query->exists();
+        /** @var list<string> $candidates */
+        $candidates = $query->pluck(Tag::FIELD_SLUG)->all();
+
+        return UniqueSlug::allocate($base, $candidates);
     }
 }
