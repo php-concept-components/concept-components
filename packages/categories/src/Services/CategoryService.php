@@ -236,7 +236,8 @@ final class CategoryService
     private function moveInside(Category $category, ?int $targetId): void
     {
         $target = $this->requireMoveTarget($category, $targetId);
-        $category->appendToNode($target)->save();
+        $category->appendToNode($target);
+        $category->save();
     }
 
     private function moveBefore(Category $category, ?int $targetId): void

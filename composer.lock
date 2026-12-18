@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "31b702d23c8c3407336db0305d520ede",
+    "content-hash": "7709e833fc42a9326d08c66ecd760a40",
     "packages": [
         {
             "name": "brick/math",
@@ -64,8 +64,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-09-12T10:28:18+00:00",
-            "published-time": "2026-09-12T12:23:30+00:00"
+            "time": "2026-09-12T10:28:18+00:00"
         },
         {
             "name": "carbonphp/carbon-doctrine-types",
@@ -139,8 +138,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-06T14:11:38+00:00",
-            "published-time": "2026-09-06T14:15:00+00:00"
+            "time": "2026-09-06T14:11:38+00:00"
         },
         {
             "name": "cocur/slugify",
@@ -214,8 +212,7 @@
                 "issues": "https://github.com/cocur/slugify/issues",
                 "source": "https://github.com/cocur/slugify/tree/v4.8.0"
             },
-            "time": "2026-11-18T21:58:25+00:00",
-            "published-time": "2026-11-18T21:59:52+00:00"
+            "time": "2026-11-18T21:58:25+00:00"
         },
         {
             "name": "cuyz/valinor",
@@ -387,8 +384,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-26T08:14:14+00:00",
-            "published-time": "2026-10-26T20:06:59+00:00"
+            "time": "2026-10-26T08:14:14+00:00"
         },
         {
             "name": "graham-campbell/result-type",
@@ -450,8 +446,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-08-24T09:06:52+00:00",
-            "published-time": "2026-08-24T09:07:57+00:00"
+            "time": "2026-08-24T09:06:52+00:00"
         },
         {
             "name": "hassankhan/config",
@@ -513,8 +508,7 @@
                 "issues": "https://github.com/hassankhan/config/issues",
                 "source": "https://github.com/hassankhan/config/tree/3.2.0"
             },
-            "time": "2024-12-09T16:20:44+00:00",
-            "published-time": "2024-12-09T16:21:29+00:00"
+            "time": "2024-12-09T16:20:44+00:00"
         },
         {
             "name": "illuminate/bus",
@@ -568,8 +562,7 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
-            "time": "2026-12-14T15:38:21+00:00",
-            "published-time": "2026-12-15T13:59:00+00:00"
+            "time": "2026-12-14T15:38:21+00:00"
         },
         {
             "name": "illuminate/collections",
@@ -629,8 +622,7 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
-            "time": "2026-12-15T09:28:26+00:00",
-            "published-time": "2026-12-15T13:59:02+00:00"
+            "time": "2026-12-15T09:28:26+00:00"
         },
         {
             "name": "illuminate/conditionable",
@@ -676,8 +668,7 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
-            "time": "2026-12-14T15:38:21+00:00",
-            "published-time": "2026-12-15T13:59:06+00:00"
+            "time": "2026-12-14T15:38:21+00:00"
         },
         {
             "name": "illuminate/container",
@@ -739,8 +730,7 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
-            "time": "2026-12-14T15:38:21+00:00",
-            "published-time": "2026-12-15T13:59:15+00:00"
+            "time": "2026-12-14T15:38:21+00:00"
         },
         {
             "name": "illuminate/contracts",
@@ -788,8 +778,7 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
-            "time": "2026-12-14T15:36:58+00:00",
-            "published-time": "2026-12-15T13:59:18+00:00"
+            "time": "2026-12-14T15:36:58+00:00"
         },
         {
             "name": "illuminate/database",
@@ -863,8 +852,7 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
-            "time": "2026-12-15T09:28:26+00:00",
-            "published-time": "2026-12-15T13:59:24+00:00"
+            "time": "2026-12-15T09:28:26+00:00"
         },
         {
             "name": "illuminate/events",
@@ -920,8 +908,7 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
-            "time": "2026-12-14T15:38:21+00:00",
-            "published-time": "2026-12-15T13:59:28+00:00"
+            "time": "2026-12-14T15:38:21+00:00"
         },
         {
             "name": "illuminate/filesystem",
@@ -990,8 +977,7 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
-            "time": "2026-12-14T15:38:21+00:00",
-            "published-time": "2026-12-15T13:59:30+00:00"
+            "time": "2026-12-14T15:38:21+00:00"
         },
         {
             "name": "illuminate/macroable",
@@ -1037,8 +1023,7 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
-            "time": "2026-12-14T15:38:21+00:00",
-            "published-time": "2026-12-15T13:59:43+00:00"
+            "time": "2026-12-14T15:38:21+00:00"
         },
         {
             "name": "illuminate/pagination",
@@ -1088,8 +1073,7 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
-            "time": "2026-12-14T15:38:21+00:00",
-            "published-time": "2026-12-15T13:59:52+00:00"
+            "time": "2026-12-14T15:38:21+00:00"
         },
         {
             "name": "illuminate/pipeline",
@@ -1142,8 +1126,7 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
-            "time": "2026-12-14T15:38:21+00:00",
-            "published-time": "2026-12-15T13:59:54+00:00"
+            "time": "2026-12-14T15:38:21+00:00"
         },
         {
             "name": "illuminate/reflection",
@@ -1194,8 +1177,7 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
-            "time": "2026-12-14T15:38:21+00:00",
-            "published-time": "2026-12-15T13:59:58+00:00"
+            "time": "2026-12-14T15:38:21+00:00"
         },
         {
             "name": "illuminate/support",
@@ -1274,8 +1256,70 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
-            "time": "2026-12-14T15:51:44+00:00",
-            "published-time": "2026-12-15T14:00:11+00:00"
+            "time": "2026-12-14T15:51:44+00:00"
+        },
+        {
+            "name": "kalnoy/nestedset",
+            "version": "v7.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/lazychaser/laravel-nestedset.git",
+                "reference": "4e9ad66a3c6a8867dd69eea53e7954c3b150af6d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/lazychaser/laravel-nestedset/zipball/4e9ad66a3c6a8867dd69eea53e7954c3b150af6d",
+                "reference": "4e9ad66a3c6a8867dd69eea53e7954c3b150af6d",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/database": ">=13.0",
+                "illuminate/events": ">=13.0",
+                "illuminate/support": ">=13.0",
+                "php": "^8.0"
+            },
+            "require-dev": {
+                "phpunit/phpunit": ">=7.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Kalnoy\\Nestedset\\NestedSetServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-master": "v5.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Kalnoy\\Nestedset\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Alexander Kalnoy",
+                    "email": "lazychaser@gmail.com"
+                }
+            ],
+            "description": "Nested Set Model for Laravel 5.7 and up",
+            "keywords": [
+                "database",
+                "hierarchy",
+                "laravel",
+                "nested sets",
+                "nsm"
+            ],
+            "support": {
+                "issues": "https://github.com/lazychaser/laravel-nestedset/issues",
+                "source": "https://github.com/lazychaser/laravel-nestedset/tree/v7.0.0"
+            },
+            "time": "2026-04-11T13:45:58+00:00"
         },
         {
             "name": "laminas/laminas-diactoros",
@@ -1364,8 +1408,7 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-12-04T14:56:46+00:00",
-            "published-time": "2026-12-04T14:57:48+00:00"
+            "time": "2026-12-04T14:56:46+00:00"
         },
         {
             "name": "laminas/laminas-httphandlerrunner",
@@ -1433,8 +1476,7 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-11-12T14:06:40+00:00",
-            "published-time": "2026-11-12T14:07:18+00:00"
+            "time": "2026-11-12T14:06:40+00:00"
         },
         {
             "name": "laravel/serializable-closure",
@@ -1495,8 +1537,7 @@
                 "issues": "https://github.com/laravel/serializable-closure/issues",
                 "source": "https://github.com/laravel/serializable-closure"
             },
-            "time": "2026-10-14T21:20:29+00:00",
-            "published-time": "2026-11-10T16:11:08+00:00"
+            "time": "2026-10-14T21:20:29+00:00"
         },
         {
             "name": "league/container",
@@ -1580,8 +1621,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-03-19T18:52:39+00:00",
-            "published-time": "2026-03-19T18:53:16+00:00"
+            "time": "2026-03-19T18:52:39+00:00"
         },
         {
             "name": "league/event",
@@ -1640,8 +1680,7 @@
                 "issues": "https://github.com/thephpleague/event/issues",
                 "source": "https://github.com/thephpleague/event/tree/3.0.3"
             },
-            "time": "2024-09-04T16:06:53+00:00",
-            "published-time": "2024-09-04T20:43:40+00:00"
+            "time": "2024-09-04T16:06:53+00:00"
         },
         {
             "name": "league/flysystem",
@@ -2015,8 +2054,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-11-25T08:10:15+00:00",
-            "published-time": "2024-11-25T08:10:41+00:00"
+            "time": "2024-11-25T08:10:15+00:00"
         },
         {
             "name": "magewirephp/validation",
@@ -2163,8 +2201,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T21:55:19+00:00",
-            "published-time": "2026-12-15T21:56:52+00:00"
+            "time": "2026-12-15T21:55:19+00:00"
         },
         {
             "name": "nesbot/carbon",
@@ -2270,8 +2307,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-02T10:25:43+00:00",
-            "published-time": "2026-12-02T10:36:48+00:00"
+            "time": "2026-12-02T10:25:43+00:00"
         },
         {
             "name": "nikic/fast-route",
@@ -2321,8 +2357,7 @@
                 "issues": "https://github.com/nikic/FastRoute/issues",
                 "source": "https://github.com/nikic/FastRoute/tree/1.4.0"
             },
-            "time": "2026-12-03T21:49:35+00:00",
-            "published-time": "2026-12-03T21:51:04+00:00"
+            "time": "2026-12-03T21:49:35+00:00"
         },
         {
             "name": "ozdemir/vuefinder-php",
@@ -2368,12 +2403,46 @@
             "time": "2026-06-03T17:45:39+00:00"
         },
         {
+            "name": "php-concept/component-admin-crud",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "packages/admin-crud",
+                "reference": "9b70ab4648a7887d311d9d805de5a2e520085aff"
+            },
+            "require": {
+                "php": "^8.4",
+                "php-concept/core-2": "^1.0",
+                "php-concept/extension-components": "^3.0"
+            },
+            "require-dev": {
+                "twig/twig": "^3.0"
+            },
+            "suggest": {
+                "twig/twig": "Enables @admin-crud/* view partials"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Concept\\Components\\AdminCrud\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Concept component — shared admin listing helpers and table/form Twig chrome",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
             "name": "php-concept/component-auth-api-token",
             "version": "1.0.0",
             "dist": {
                 "type": "path",
                 "url": "packages/auth-api-token",
-                "reference": "ff2461b6dca716a685360664c6787c157745468e"
+                "reference": "63fb74b0b9480611cb77f74bd8931d06e0e80675"
             },
             "require": {
                 "illuminate/database": "^13.1",
@@ -2402,12 +2471,52 @@
             }
         },
         {
+            "name": "php-concept/component-categories",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "packages/categories",
+                "reference": "40063a18314c8b0e699592bc758916aad4bb965b"
+            },
+            "require": {
+                "cocur/slugify": "^4.6",
+                "illuminate/database": "^13.1",
+                "php": "^8.4",
+                "php-concept/component-admin-crud": "^1.0",
+                "php-concept/component-nested-set": "^1.0",
+                "php-concept/core-2": "^1.0",
+                "php-concept/extension-casting-valinor": "^3.0",
+                "php-concept/extension-components": "^3.0",
+                "php-concept/extension-form-request": "^3.0"
+            },
+            "require-dev": {
+                "twig/twig": "^3.0"
+            },
+            "suggest": {
+                "twig/twig": "Enables @categories/admin/* view partials"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Concept\\Components\\Categories\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Concept component — nested-set categories (admin tree, DnD move, select partials)",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
             "name": "php-concept/component-finder",
             "version": "1.0.0",
             "dist": {
                 "type": "path",
                 "url": "packages/finder",
-                "reference": "824406486acdff45e5f073fefd893defedd81081"
+                "reference": "42a670b62fbbea929719bad79904dad99584e550"
             },
             "require": {
                 "laminas/laminas-diactoros": "^3.0",
@@ -2445,7 +2554,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/form-fields",
-                "reference": "53226a696ba6bcb41f1d1d3a4453a88dc41866b1"
+                "reference": "7d674a584686ac76c91543ad698d9a62b6c5348a"
             },
             "require": {
                 "php": "^8.4",
@@ -2477,7 +2586,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/health",
-                "reference": "86e4e1338dffef6e4e68b52555948eda5665a560"
+                "reference": "fcae4ee7152e17af0fbc95c554fac8aee42114f6"
             },
             "require": {
                 "league/container": "^5.1",
@@ -2511,12 +2620,46 @@
             }
         },
         {
+            "name": "php-concept/component-nested-set",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "packages/nested-set",
+                "reference": "89c944be079ecb9d4fcbe58d301f3774492525d5"
+            },
+            "require": {
+                "illuminate/database": "^13.1",
+                "kalnoy/nestedset": "^7.0",
+                "php": "^8.4",
+                "php-concept/core-2": "^1.0",
+                "php-concept/extension-components": "^3.0",
+                "php-concept/extension-path-manager": "^3.0"
+            },
+            "suggest": {
+                "twig/twig": "Enables @nested-set/sortable.twig for SortableJS"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Concept\\Components\\NestedSet\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Concept component — nested set trees via kalnoy/nestedset (Eloquent + Capsule)",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
             "name": "php-concept/component-responsive-image",
             "version": "1.0.0",
             "dist": {
                 "type": "path",
                 "url": "packages/responsive-image",
-                "reference": "219b83b34fc03a39301b5f3774827a5189d21d31"
+                "reference": "23f5f683740eddcf64b31a9a8c332dcf5c5392cc"
             },
             "require": {
                 "league/container": "^5.1",
@@ -2556,23 +2699,26 @@
             "dist": {
                 "type": "path",
                 "url": "packages/tags",
-                "reference": "e98fd89df668f9792ea7a53498ac390293ea955c"
+                "reference": "5f1c35170bab80a346b10da2488e2cae8703eb27"
             },
             "require": {
                 "cocur/slugify": "^4.6",
                 "illuminate/database": "^13.1",
                 "php": "^8.4",
+                "php-concept/component-admin-crud": "^1.0",
                 "php-concept/core-2": "^1.0",
+                "php-concept/extension-casting-valinor": "^3.0",
                 "php-concept/extension-components": "^3.0",
                 "php-concept/extension-config": "^3.0",
+                "php-concept/extension-form-request": "^3.0",
                 "php-concept/extension-path-manager": "^3.0"
             },
             "require-dev": {
                 "twig/twig": "^3.0"
             },
             "suggest": {
-                "php-concept/component-form-fields": "Admin color-palette / bootstrap-icon fields for tag forms",
-                "php-concept/component-view-assets": "Asset bag for form-fields used alongside tags",
+                "php-concept/component-form-fields": "Required for @tags/admin/form.twig icon + palette fields",
+                "php-concept/component-view-assets": "Asset bag for badge / form-fields CSS",
                 "twig/twig": "Enables tag_swatch() and @tags/* view partials"
             },
             "type": "library",
@@ -2596,7 +2742,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/tiptap",
-                "reference": "a13b2c9d18e8394b8b552e552b7ff71f683a7a30"
+                "reference": "013df8e11c87bc5c2ee42692c9bb7eafb078d5a4"
             },
             "require": {
                 "php": "^8.4",
@@ -2631,7 +2777,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/view-assets",
-                "reference": "11fbec3ca0f7f5530d93e1f59aa79daf7618b5aa"
+                "reference": "2899fe8ed6d492522887747098b2c22e54f8679d"
             },
             "require": {
                 "php": "^8.4",
@@ -3162,8 +3308,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-08-24T00:54:40+00:00",
-            "published-time": "2026-08-24T01:09:05+00:00"
+            "time": "2026-08-24T00:54:40+00:00"
         },
         {
             "name": "psr/clock",
@@ -3211,8 +3356,7 @@
                 "issues": "https://github.com/php-fig/clock/issues",
                 "source": "https://github.com/php-fig/clock/tree/1.0.0"
             },
-            "time": "2022-11-25T14:36:26+00:00",
-            "published-time": "2022-11-25T14:59:22+00:00"
+            "time": "2022-11-25T14:36:26+00:00"
         },
         {
             "name": "psr/container",
@@ -3265,8 +3409,7 @@
                 "issues": "https://github.com/php-fig/container/issues",
                 "source": "https://github.com/php-fig/container/tree/2.0.2"
             },
-            "time": "2021-11-05T16:47:00+00:00",
-            "published-time": "2021-11-05T16:53:27+00:00"
+            "time": "2021-11-05T16:47:00+00:00"
         },
         {
             "name": "psr/event-dispatcher",
@@ -3316,8 +3459,7 @@
                 "issues": "https://github.com/php-fig/event-dispatcher/issues",
                 "source": "https://github.com/php-fig/event-dispatcher/tree/1.0.0"
             },
-            "time": "2019-01-08T18:20:26+00:00",
-            "published-time": "2019-03-25T15:31:44+00:00"
+            "time": "2019-01-08T18:20:26+00:00"
         },
         {
             "name": "psr/http-factory",
@@ -3372,8 +3514,7 @@
             "support": {
                 "source": "https://github.com/php-fig/http-factory"
             },
-            "time": "2024-04-15T12:06:14+00:00",
-            "published-time": "2024-05-10T07:32:19+00:00"
+            "time": "2024-04-15T12:06:14+00:00"
         },
         {
             "name": "psr/http-message",
@@ -3426,8 +3567,7 @@
             "support": {
                 "source": "https://github.com/php-fig/http-message/tree/2.0"
             },
-            "time": "2023-04-04T09:54:51+00:00",
-            "published-time": "2023-04-04T09:55:35+00:00"
+            "time": "2023-04-04T09:54:51+00:00"
         },
         {
             "name": "psr/http-server-handler",
@@ -3483,8 +3623,7 @@
             "support": {
                 "source": "https://github.com/php-fig/http-server-handler/tree/1.0.2"
             },
-            "time": "2023-04-10T20:06:20+00:00",
-            "published-time": "2023-04-10T20:07:30+00:00"
+            "time": "2023-04-10T20:06:20+00:00"
         },
         {
             "name": "psr/http-server-middleware",
@@ -3541,8 +3680,7 @@
                 "issues": "https://github.com/php-fig/http-server-middleware/issues",
                 "source": "https://github.com/php-fig/http-server-middleware/tree/1.0.2"
             },
-            "time": "2023-04-11T06:14:47+00:00",
-            "published-time": "2023-04-11T06:15:22+00:00"
+            "time": "2023-04-11T06:14:47+00:00"
         },
         {
             "name": "psr/log",
@@ -3592,8 +3730,7 @@
             "support": {
                 "source": "https://github.com/php-fig/log/tree/3.0.2"
             },
-            "time": "2024-09-11T13:17:53+00:00",
-            "published-time": "2024-09-11T13:21:14+00:00"
+            "time": "2024-09-11T13:17:53+00:00"
         },
         {
             "name": "psr/simple-cache",
@@ -3644,8 +3781,7 @@
             "support": {
                 "source": "https://github.com/php-fig/simple-cache/tree/3.0.0"
             },
-            "time": "2021-10-29T13:26:27+00:00",
-            "published-time": "2021-10-29T13:27:19+00:00"
+            "time": "2021-10-29T13:26:27+00:00"
         },
         {
             "name": "scrivo/highlight.php",
@@ -3865,8 +4001,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-12T14:32:11+00:00",
-            "published-time": "2026-11-28T12:13:22+00:00"
+            "time": "2026-10-12T14:32:11+00:00"
         },
         {
             "name": "symfony/console",
@@ -3966,8 +4101,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T14:03:18+00:00",
-            "published-time": "2026-12-16T08:38:58+00:00"
+            "time": "2026-12-15T14:03:18+00:00"
         },
         {
             "name": "symfony/deprecation-contracts",
@@ -4038,8 +4172,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-16T14:15:10+00:00",
-            "published-time": "2026-11-04T11:25:34+00:00"
+            "time": "2026-09-16T14:15:10+00:00"
         },
         {
             "name": "symfony/filesystem",
@@ -4110,8 +4243,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T14:03:18+00:00",
-            "published-time": "2026-12-16T08:39:34+00:00"
+            "time": "2026-12-15T14:03:18+00:00"
         },
         {
             "name": "symfony/finder",
@@ -4179,8 +4311,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-14T11:32:11+00:00",
-            "published-time": "2026-12-16T08:38:22+00:00"
+            "time": "2026-12-14T11:32:11+00:00"
         },
         {
             "name": "symfony/http-foundation",
@@ -4346,8 +4477,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-04-10T16:19:22+00:00",
-            "published-time": "2026-04-26T14:44:50+00:00"
+            "time": "2026-04-10T16:19:22+00:00"
         },
         {
             "name": "symfony/polyfill-intl-grapheme",
@@ -4429,8 +4559,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-05T12:29:26+00:00",
-            "published-time": "2026-12-05T15:40:28+00:00"
+            "time": "2026-12-05T12:29:26+00:00"
         },
         {
             "name": "symfony/polyfill-intl-normalizer",
@@ -4515,8 +4644,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-23T22:02:09+00:00",
-            "published-time": "2026-09-30T10:23:47+00:00"
+            "time": "2026-09-23T22:02:09+00:00"
         },
         {
             "name": "symfony/polyfill-mbstring",
@@ -4601,8 +4729,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-05T12:29:41+00:00",
-            "published-time": "2026-12-05T15:40:28+00:00"
+            "time": "2026-12-05T12:29:41+00:00"
         },
         {
             "name": "symfony/polyfill-php80",
@@ -4686,8 +4813,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-25T15:50:05+00:00",
-            "published-time": "2026-09-30T10:23:35+00:00"
+            "time": "2026-09-25T15:50:05+00:00"
         },
         {
             "name": "symfony/polyfill-php83",
@@ -4767,8 +4893,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-05T12:29:41+00:00",
-            "published-time": "2026-12-05T15:40:21+00:00"
+            "time": "2026-12-05T12:29:41+00:00"
         },
         {
             "name": "symfony/polyfill-php84",
@@ -4848,8 +4973,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-23T22:01:09+00:00",
-            "published-time": "2026-09-30T10:23:33+00:00"
+            "time": "2026-09-23T22:01:09+00:00"
         },
         {
             "name": "symfony/polyfill-php85",
@@ -4929,8 +5053,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-30T15:20:09+00:00",
-            "published-time": "2026-11-15T14:20:22+00:00"
+            "time": "2026-10-30T15:20:09+00:00"
         },
         {
             "name": "symfony/polyfill-php86",
@@ -5010,8 +5133,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-05T12:28:43+00:00",
-            "published-time": "2026-12-05T15:40:21+00:00"
+            "time": "2026-12-05T12:28:43+00:00"
         },
         {
             "name": "symfony/polyfill-time",
@@ -5094,8 +5216,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-08-07T13:08:13+00:00",
-            "published-time": "2026-08-24T11:45:15+00:00"
+            "time": "2026-08-07T13:08:13+00:00"
         },
         {
             "name": "symfony/process",
@@ -5342,8 +5463,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-20T17:38:25+00:00",
-            "published-time": "2026-11-04T11:25:33+00:00"
+            "time": "2026-10-20T17:38:25+00:00"
         },
         {
             "name": "symfony/string",
@@ -5433,8 +5553,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T16:58:10+00:00",
-            "published-time": "2026-12-16T08:39:13+00:00"
+            "time": "2026-12-15T16:58:10+00:00"
         },
         {
             "name": "symfony/translation",
@@ -5533,8 +5652,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T16:58:10+00:00",
-            "published-time": "2026-12-16T08:38:18+00:00"
+            "time": "2026-12-15T16:58:10+00:00"
         },
         {
             "name": "symfony/translation-contracts",
@@ -5616,8 +5734,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-03T08:17:19+00:00",
-            "published-time": "2026-11-04T11:25:31+00:00"
+            "time": "2026-10-03T08:17:19+00:00"
         },
         {
             "name": "twig/twig",
@@ -5850,8 +5967,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-23T00:53:11+00:00",
-            "published-time": "2026-11-23T00:53:39+00:00"
+            "time": "2026-11-23T00:53:11+00:00"
         },
         {
             "name": "voku/portable-ascii",
@@ -5925,8 +6041,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-04-26T05:33:54+00:00",
-            "published-time": "2026-04-26T05:43:38+00:00"
+            "time": "2026-04-26T05:33:54+00:00"
         }
     ],
     "packages-dev": [
@@ -5936,7 +6051,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/debug-bar",
-                "reference": "46ffd092058ba4fad5442bd27b202d7a07430cdc"
+                "reference": "ce3104a8336d55a3b239e73b435ad5f48778bb9c"
             },
             "require": {
                 "laminas/laminas-diactoros": "^3.0",
@@ -6287,12 +6402,12 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": [],
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
         "php": "^8.4"
     },
-    "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "platform-dev": [],
+    "plugin-api-version": "2.6.0"
 }
