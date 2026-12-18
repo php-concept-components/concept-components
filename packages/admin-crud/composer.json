@@ -1,0 +1,22 @@
+{
+    "name": "php-concept/component-admin-crud",
+    "description": "Concept component — shared admin listing helpers and table/form Twig chrome",
+    "type": "library",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Concept\\Components\\AdminCrud\\": "src/"
+        }
+    },
+    "require": {
+        "php": "^8.4",
+        "php-concept/core-2": "^1.0",
+        "php-concept/extension-components": "^3.0"
+    },
+    "require-dev": {
+        "twig/twig": "^3.0"
+    },
+    "suggest": {
+        "twig/twig": "Enables @admin-crud/* view partials"
+    }
+}
