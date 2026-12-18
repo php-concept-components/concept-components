@@ -1,0 +1,22 @@
+{
+    "name": "php-concept/component-nested-set",
+    "description": "Concept component — nested set trees via kalnoy/nestedset (Eloquent + Capsule)",
+    "type": "library",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Concept\\Components\\NestedSet\\": "src/"
+        }
+    },
+    "require": {
+        "php": "^8.4",
+        "illuminate/database": "^13.1",
+        "kalnoy/nestedset": "^7.0",
+        "php-concept/core-2": "^1.0",
+        "php-concept/extension-components": "^3.0",
+        "php-concept/extension-path-manager": "^3.0"
+    },
+    "suggest": {
+        "twig/twig": "Enables @nested-set/sortable.twig for SortableJS"
+    }
+}

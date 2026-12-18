@@ -1,0 +1,6 @@
+{#
+  SortableJS vendor script (published from nested-set assets).
+  Optional: asset_base (default config nested_set.asset_base / /components/nested-set)
+#}
+{% set assets = asset_base|default(config('nested_set.asset_base', '/components/nested-set')) %}
+<script src="{{ assets }}/Sortable.min.js"></script>
